@@ -1,0 +1,10 @@
+Filetype: Buddy Rule
+Version: 1
+Name: IR RAW 01
+Enabled: false
+#
+Trigger: irraw
+Count: 12
+Timings: 9000 4500 560 560 560 1690 560 560 560 1690 560 40000
+#
+Action: Buzz

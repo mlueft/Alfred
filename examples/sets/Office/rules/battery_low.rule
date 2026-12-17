@@ -1,0 +1,10 @@
+Filetype: Buddy Rule
+Version: 1
+Name: Battery low
+Enabled: true
+#
+Trigger: battery
+Level: 20
+Direction: below
+#
+Action: Battery low

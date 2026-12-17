@@ -1,0 +1,10 @@
+Filetype: Buddy Rule
+Version: 1
+Name: Bye
+Enabled: true
+#
+Trigger: shutdown
+#
+Action: Buzz
+# unknown lines are skipped by Buddy
+Comment: written by hand

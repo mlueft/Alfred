@@ -1,0 +1,20 @@
+Filetype: Buddy Action
+Version: 1
+Name: TV off
+#
+Step: ircode
+Protocol: NEC
+Address: 04 00 00 00
+Command: 08 00 00 00
+#
+Step: led
+Color: red
+State: on
+Brightness: 50
+#
+Step: delay
+Ms: 500
+#
+Step: led
+Color: red
+State: off

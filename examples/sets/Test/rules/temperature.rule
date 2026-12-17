@@ -1,0 +1,11 @@
+Filetype: Buddy Rule
+Version: 1
+Name: Too warm
+#
+Trigger: temperature
+Level: 40
+Direction: above
+#
+Action: Buzz
+Times: 3
+Left: 1

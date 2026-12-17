@@ -1,0 +1,440 @@
+# Alfred
+
+Alfred is a desktop application for managing **configuration sets** for the
+**Buddy app** on a computer. Buddy is a self-developed app for the
+[Flipper Zero](https://flipperzero.one/).
+
+Alfred is written in Python and comes in two variants: a graphical user
+interface (`alfred-gui`) and a command line interface (`alfred`). The GUI is
+built with [BUI](https://github.com/ppmpreetham/BUI), a standalone UI toolkit
+based on the engine that draws Blender's interface. Alfred therefore looks and
+works like Blender without Blender being installed.
+
+> **Status:** Early stage. The GUI has its main window with Blender-style
+> areas and saveable layouts; the CLI has its framework (shell, `--json`).
+> Editing the Buddy configuration is not implemented yet.
+
+## Features
+
+### Configuration sets
+
+A **set** is a complete Buddy configuration, i.e. everything Buddy expects on
+the SD card under `apps_data/buddy/`:
+
+| File / folder      | Content                                         |
+|--------------------|-------------------------------------------------|
+| `rules/*.rule`     | rules (one trigger and one action each)         |
+| `actions/*.action` | actions (sequence of steps)                     |
+| `settings.conf`    | settings (on/off switches)                      |
+
+Alfred manages any number of sets **locally** on the computer, e.g.
+"LivingRoom", "Office" or "Test". Each set is a folder with exactly this
+structure, so a set can be copied to the SD card unchanged at any time.
+
+### Where sets are stored
+
+All sets live in a **sets folder of your choice**, e.g.
+`~/Documents/Buddy-Sets/`:
+
+```
+Buddy-Sets/
+├── LivingRoom/
+│   ├── rules/
+│   ├── actions/
+│   └── settings.conf
+└── Office/
+    ├── rules/
+    ├── actions/
+    └── settings.conf
+```
+
+- As long as no folder is chosen, the Sets editor shows a hint. Choose the
+  folder there (folder button or type the path) or with `alfred folder PATH`;
+  a missing folder is created.
+- Alfred remembers the path and the active set in its own config file
+  `~/.config/alfred/alfred.conf` (created when a folder is chosen).
+- Since sets are plain folders with text files, they are easy to back up, copy
+  between computers or put under Git version control.
+
+### Example sets
+
+`examples/sets/` contains sets for trying Alfred out; choose this folder as
+the sets folder:
+
+| Set          | Content                                                        |
+|--------------|----------------------------------------------------------------|
+| `LivingRoom` | IR remote, evening routine (calendar, idle, startup, `call`, `exit`) |
+| `Office`     | countdown with limit, interval, battery, charging, key, sequence; settings differ from the defaults |
+| `Test`       | edge cases: missing and faulty actions, a step that is not supported yet, an action without steps, Sub-GHz, IR RAW, an incomplete `settings.conf`, unknown lines |
+| `Empty`      | no rules and no actions, default settings                      |
+
+### User interface
+
+At the top is a fixed **top bar** with the menus File, Set and Help, and the
+layout selection at the far right (see below).
+
+Below it, the main window is divided into **areas**, as in Blender. Each area
+shows an **editor**: Sets, Rules, Actions, Settings or Info. The editor is
+changed with the icon at the left of the area's header.
+
+As in Blender:
+
+- **Drag an edge:** resize areas
+- **Drag a corner:** split an area, join it with a neighbour or dock it
+- **Ctrl + drag a corner:** swap two areas
+- **Right-click an edge or header:** the same functions as a menu
+- **Ctrl+Space:** maximize the area under the mouse pointer
+
+Starting layout: Sets on the left, Rules above Actions in the middle, Settings
+on the right, Info at the bottom.
+
+### Sets editor
+
+The Sets editor manages the sets in the sets folder:
+
+```
+Sets folder
+[ /home/…/Buddy-Sets          ][📁]
+ 📁 LivingRoom   5 rules, 5 actions
+ 📁 Office       7 rules, 5 actions      ← active set (selected)
+ ⚠ Bare         0 rules, 0 actions (missing: rules, actions, settings.conf)
+[ set name                         ]
+[+] [⧉] [✎] [      ×      ]
+```
+
+- **Folder field:** shows the sets folder. The folder button opens Blender's
+  file browser in the editor (Accept takes the folder, Cancel returns); a path
+  can also be typed into the field.
+- **List:** one line per set with its number of rules and actions. A warning
+  icon marks a set whose folder structure is incomplete. A click makes a set
+  the **active set** (shown in the editor header; later the Rules, Actions and
+  Settings editors show it). Double-click or F2 renames a set in the list.
+- **Name field:** shows the name of the active set; enter a name for + or ✎.
+- **+ (new):** creates a set with the name in the field: empty `rules/` and
+  `actions/`, `settings.conf` with Buddy's default values. With an empty field
+  or a name that is already used, Alfred picks "New Set", "New Set 2" …
+- **⧉ (duplicate):** copies the active set ("Office copy", "Office copy 2" …).
+- **✎ (rename):** renames the active set to the name in the field.
+- **× (delete):** needs two clicks. The first shows "To trash?", the second
+  moves the set to the system trash. Without a trash (no `gio` program), the
+  question is "Delete for good?" and the set is deleted for good. Escape,
+  selecting another set or 3 seconds without a click cancel the question.
+- **Names:** letters, digits, spaces, `-` and `_`, at most 31 characters.
+  Upper and lower case do not count when comparing names (FAT SD cards), so
+  "office" and "Office" cannot exist side by side.
+- Errors (e.g. an invalid name) are shown below the buttons.
+- Menu **File > New Set** and **Set > Duplicate** do the same as + and ⧉.
+
+### Saving layouts
+
+The layout selection at the far right of the top bar works like Blender's
+data-block selector:
+
+```
+[▾] [ layout name ] [+] [×]
+```
+
+- **▾ (list):** restores a saved layout and shows its name in the field. The
+  entry **Default** always restores the starting layout.
+- **Name field:** enter the name for the new layout.
+- **+ (plus button):** saves the current arrangement under the name in the
+  field. An existing layout with the same name is overwritten. If the field is
+  empty or contains "Default", Alfred picks a name ("Layout 1", "Layout 2" …).
+- **× (delete button):** deletes the layout named in the field. It needs two
+  clicks: the first changes the button to "Delete?", the second deletes the
+  layout and restores the starting layout. Pressing Escape, picking another
+  layout, saving or editing the name cancels the question; without a second
+  click it is cancelled after 3 seconds and the button shows × again.
+  "Default" cannot be deleted; the
+  button is greyed out then.
+- Saved layouts are stored in `~/.config/alfred/layouts.json`. The file is
+  created when the first layout is saved.
+
+### Planned
+
+- **Import sets:** take over an existing `apps_data/buddy` folder, e.g. from
+  the SD card or from qFlipper
+- **Edit rules:** create, edit (trigger depending on its type),
+  enable/disable, delete
+- **Edit actions:** add, edit, reorder and delete steps; renaming an action
+  updates the rules and `call` steps that use it
+- **Edit settings:** all switches of `settings.conf`
+- **Validate:** show the errors Buddy would report, e.g. a rule that refers to
+  a missing action
+
+### Later
+
+- **Upload a set to the Flipper:** transfer a set via USB directly to
+  `/ext/apps_data/buddy/`
+
+### File format
+
+Alfred reads and writes the files in the Flipper format exactly as Buddy
+expects them. Buddy's README and source code are authoritative (e.g.
+`core/settings.c` for the list of settings).
+
+## Requirements
+
+- **CPython 3.11 or newer**
+- An operating system for which BUI provides prebuilt packages (wheels):
+  Windows, Linux (x86_64) or macOS
+- On Linux, **X11** is supported. Wayland support in BUI is still experimental.
+
+## Installation
+
+```bash
+# Change to the project folder
+cd Alfred
+
+# Create and activate a virtual environment
+python3 -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+
+# Install Alfred with all dependencies (including blenderui)
+pip install -e .
+```
+
+`pip install -e .` installs Alfred in development mode: code changes take
+effect immediately without reinstalling. It also creates the commands
+`alfred` and `alfred-gui` in the virtual environment.
+
+> **Beware of the name clash:** the PyPI package `bui` is a different,
+> unrelated project. Alfred needs `blenderui` and always imports `blenderui`,
+> never `bui`.
+
+## Running
+
+Alfred comes in two variants. Both use the same data and the same logic (see
+[Architecture](#architecture-mvc)).
+
+| Command      | Variant                           |
+|--------------|-----------------------------------|
+| `alfred-gui` | graphical user interface (BUI)    |
+| `alfred`     | command line interface (CLI)      |
+
+Without an activated environment: `.venv/bin/alfred-gui` or `.venv/bin/alfred`.
+
+The GUI also starts with `python Alfred.py`, so in VS Code with the play
+button, provided `.venv/bin/python` is selected as interpreter.
+
+On Linux, BUI opens a native X11 window; tkinter is not needed. Under Wayland
+this runs through XWayland.
+
+### Command line
+
+The CLI edits **only the Buddy configuration** (sets, rules, actions,
+settings). Things that only concern the GUI, such as area layouts, are not
+part of it.
+
+It works in two ways:
+
+- **Single commands**, e.g. for scripts: `alfred <command> …`
+- **Interactive shell**: `alfred` without a command (or `alfred shell`). The
+  same commands apply there without the leading `alfred`; `help` shows the
+  help, `exit` or Ctrl+D leaves the shell.
+
+`--json` prints the result as JSON. It may come before or after the command.
+Errors are then printed as `{"error": "..."}`.
+
+Exit codes: `0` = success, `1` = error, `2` = wrong usage.
+
+Every function for the Buddy configuration gets its CLI command together
+with the GUI. Commands so far:
+
+| Command                              | Effect                                                    |
+|--------------------------------------|-----------------------------------------------------------|
+| `alfred folder`                      | show the sets folder                                      |
+| `alfred folder PATH`                 | choose the sets folder (created if missing)               |
+| `alfred sets` / `alfred set list`    | list the sets; `*` marks the active set                   |
+| `alfred set new [NAME]`              | create an empty set (default name "New Set")              |
+| `alfred set copy SOURCE [TARGET]`    | duplicate a set (default name "SOURCE copy")              |
+| `alfred set rename OLD NEW`          | rename a set                                              |
+| `alfred set delete NAME [--permanent]` | move a set to the trash; `--permanent` deletes for good |
+| `alfred set use NAME`                | make a set the active set                                 |
+
+Set names are found regardless of case; names with spaces need quotes
+(`alfred set new "Living Room"`). New, copied and renamed sets become the
+active set. If no trash is available, `set delete` asks in an interactive
+terminal whether to delete for good; otherwise (scripts, `--json`) it fails
+with a hint to `--permanent`.
+
+```bash
+alfred folder ~/Documents/Buddy-Sets
+alfred set new Kitchen
+alfred --json sets
+```
+
+## Tests
+
+The tests use [pytest](https://pytest.org/). Install it once with the
+development extras, then run the whole suite from the project folder:
+
+```bash
+pip install -e ".[dev]"
+python -m pytest
+```
+
+- The tests live in `tests/`, mirroring the package structure
+  (`tests/storage/`, `tests/controller/`, `tests/view/cli/`, `tests/view/gui/`).
+- Test files and functions use camelCase (`testLayoutStore.py`,
+  `testSaveOverwritesExistingName`); `pyproject.toml` configures pytest for
+  that.
+- Every test runs with a temporary home folder (`tests/conftest.py`), so no
+  test can touch the real `~/.config/alfred`.
+- GUI tests run headless (no window opens) and are skipped if `blenderui` is
+  not installed.
+
+## GUI programming with BUI
+
+Alfred uses only BUI's **Blender components**:
+
+```python
+from blenderui.components import App, Panel, Button  # etc.
+```
+
+The interface is built from Blender building blocks such as `App`, `Panel`,
+`NumberSlider`, `VectorField`, `Checkbox`, `ColorSwatch` and `Button`.
+
+The other syntaxes BUI offers (tkinter, Qt and Dear ImGui) are **not** used in
+Alfred and are not mixed with the Blender components.
+
+The Blender components were chosen because
+
+- they are BUI's native syntax and, according to BUI, complete,
+- they give direct access to the Blender style (collapsible panels, draggable
+  number fields, etc.).
+
+Examples are in the section on Blender components in
+[BUI's README](https://github.com/ppmpreetham/BUI#readme).
+
+## Architecture (MVC)
+
+Alfred follows the **Model-View-Controller** pattern. GUI and CLI are two views
+that share model and controllers:
+
+```
+  View         view/gui/ (BUI)        view/cli/ (argparse)
+                    │                        │
+  Controller   controller/   use cases, shared by both views
+                    │
+  Model        model/        Buddy data, schema, validation
+                    │
+               storage/      reading and writing files
+```
+
+- **Model:** the Buddy data and its rules. Knows neither GUI nor CLI.
+- **Controller:** one use case per method, e.g. "rename action". GUI and CLI
+  call the same methods for the Buddy configuration. Controllers that only
+  concern the GUI (e.g. for layouts) are used by the GUI only.
+- **View:** shows data and takes input. CLI commands return plain data; only
+  the view turns it into text or JSON.
+- **storage:** persistence of the model (Flipper format, sets folder, Alfred
+  config).
+
+**Rule:** only `alfred/view/gui/` imports BUI. The CLI therefore also runs
+without a display, e.g. over SSH.
+
+## Project structure
+
+```
+Alfred/
+├── Alfred.py               # starts the GUI (python Alfred.py)
+├── pyproject.toml          # package, dependencies, commands, pytest config
+├── requirements.txt        # dependencies (blenderui)
+├── CLAUDE.md               # project rules for Claude Code
+├── alfred/
+│   ├── __init__.py         # app name and version
+│   ├── __main__.py         # python -m alfred = CLI
+│   ├── model/
+│   │   ├── buddySet.py           # SetSummary: overview of one set
+│   │   └── buddySettings.py      # settings.conf keys, defaults, file text
+│   ├── controller/
+│   │   ├── layoutController.py   # layouts: list, save, naming rules
+│   │   └── setController.py      # sets: folder, active set, names, create …
+│   ├── storage/
+│   │   ├── appConfig.py          # alfred.conf (sets folder, active set)
+│   │   ├── layoutStore.py        # saved layouts (layouts.json)
+│   │   ├── setStore.py           # set folders on disk
+│   │   └── trash.py              # system trash (gio trash)
+│   └── view/
+│       ├── gui/
+│       │   ├── main.py           # entry point alfred-gui
+│       │   ├── mainWindow.py     # main window
+│       │   ├── menuBar.py        # top bar with the menus
+│       │   ├── layoutSelector.py # layout selection (list, name field, plus)
+│       │   ├── setsEditor.py     # Sets editor
+│       │   ├── confirmButton.py  # button with a two-click question
+│       │   └── workspace.py      # splittable areas (editors, starting layout)
+│       └── cli/
+│           ├── main.py           # entry point alfred, command registration
+│           ├── setCommands.py    # commands folder, set, sets
+│           ├── shell.py          # interactive shell
+│           └── output.py         # output as text or JSON
+├── examples/sets/          # example sets for trying Alfred out
+├── tests/                  # pytest tests, mirroring alfred/
+│   ├── conftest.py         # temporary HOME, test trash, copy of the example sets
+│   ├── model/
+│   ├── storage/
+│   ├── controller/
+│   └── view/  (cli/, gui/)
+└── README.md
+```
+
+## Code conventions
+
+- Comments and identifiers in the code are in **English**.
+- Names are written in **camelCase**. This deliberately differs from PEP 8
+  (`snake_case`).
+- Directly before every class and every function there is a comment block of
+  at least three lines in Doxygen style: `##` with a short description, then
+  one `@param` line per parameter and one `@return` line, with names and
+  descriptions each left-aligned in one column, closed by an empty `#` line.
+  Functions without a return value use `@return nothing`; classes list the
+  constructor parameters and have no `@return` line.
+- Every Python file starts with a module description in the same style
+  (`## description`, closed by `#`), not with a `"""` docstring.
+
+```python
+## Builds the main window of the application.
+#  @param  title    text shown in the title bar
+#  @param  size     window size as (width, height) in pixels
+#  @return App      the created window
+#
+def buildMainWindow(title, size):
+    ...
+```
+
+## Troubleshooting
+
+- **`ImportError` when importing `blenderui`:** check that the virtual
+  environment is active and `pip install -e .` was run in it.
+- **No window appears on Linux:** check that an X11 session is running. Wayland
+  support in BUI is still experimental.
+
+## Distribution
+
+Alfred is distributed **without** BUI. The package contains only Alfred's own
+code. BUI is declared as a dependency (`pyproject.toml`, `requirements.txt`)
+and installed from PyPI on the user's machine.
+
+Consequently:
+
+- Do not copy any BUI files into the repository or into release archives.
+- Do not build single-file packages that embed dependencies (e.g. with
+  PyInstaller or Nuitka). They would ship BUI.
+- Declare the required BUI version as a dependency, e.g. `blenderui>=0.6.0`.
+
+## Links
+
+- BUI on GitHub: https://github.com/ppmpreetham/BUI
+
+## License
+
+<!-- TODO: choose a license. -->
+Not decided yet.
+
+**Note on BUI:** BUI is licensed under the **GPL-3.0-or-later** and is **not**
+shipped with Alfred (see [Distribution](#distribution)). Whether a program that
+only imports a GPL library falls under the GPL itself is not clearly settled
+legally; the Free Software Foundation holds that it does. This should be
+checked before publishing under a license that is not GPL-compatible.

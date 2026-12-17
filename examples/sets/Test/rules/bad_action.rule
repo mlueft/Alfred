@@ -1,0 +1,9 @@
+Filetype: Buddy Rule
+Version: 1
+# error "Bad action Planned step"
+Name: Uses planned step
+Enabled: true
+#
+Trigger: manual
+#
+Action: Planned step

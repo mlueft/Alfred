@@ -1,0 +1,7 @@
+Filetype: Buddy Action
+Version: 1
+Name: Dim light
+#
+Step: backlight
+Mode: on
+Brightness: 30

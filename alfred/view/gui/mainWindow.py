@@ -1,0 +1,71 @@
+## Main window of Alfred.
+#
+
+from blenderui.components import App
+
+from alfred import appName
+from alfred.controller.layoutController import LayoutController
+from alfred.controller.setController import SetController
+from alfred.storage.appConfig import AppConfig
+from alfred.storage.layoutStore import LayoutStore
+from alfred.view.gui.layoutSelector import LayoutSelector, cancelKey
+from alfred.view.gui.menuBar import createMenuBar, quitApp, quitShortcut
+from alfred.view.gui.setsEditor import SetsEditorFactory
+from alfred.view.gui.workspace import createWorkspace
+
+defaultSize = (1280, 800)
+
+
+## Runs a function once after a delay on the app's window.
+#  Does nothing while the window is not open (e.g. in headless tests).
+#  @param  app   the BUI app (main window)
+#  @param  ms    delay in milliseconds
+#  @param  fn    function without parameters to run
+#  @return True  if fn was scheduled, False if the window is not open
+#
+def scheduleOnWindow(app, ms, fn):
+    if app.window is None:
+        return False
+    app.window.after(ms, fn)
+    return True
+
+
+## Creates the main window: top bar with menus and layout selection, workspace below.
+#  Escape cancels pending delete questions (layout and sets); they also time out
+#  by themselves.
+#  @param  title           text shown in the title bar
+#  @param  size            window size as (width, height) in pixels
+#  @param  layoutStore     where saved layouts are kept; None = layouts.json in the config folder
+#  @param  setController   the SetController; None = one for alfred.conf in the config folder
+#  @return App             the main window; its attribute setsFactory holds the
+#                          SetsEditorFactory of the Sets areas
+#
+def createMainWindow(title=appName, size=defaultSize, layoutStore=None, setController=None):
+
+    ## Runs a function once after a delay on the main window (for timeouts).
+    #  @param  ms     delay in milliseconds
+    #  @param  fn     function without parameters to run
+    #  @return bool   True if fn was scheduled
+    #
+    def schedule(ms, fn):
+        return scheduleOnWindow(mainWindow, ms, fn)
+
+    setsFactory = SetsEditorFactory(setController or SetController(AppConfig()), schedule)
+    workspace = createWorkspace(setsFactory)
+    layoutController = LayoutController(layoutStore or LayoutStore())
+    layoutSelector = LayoutSelector(workspace, layoutController, schedule)
+
+    ## Cancels all pending delete questions (layout and sets); bound to Escape.
+    #  @return nothing
+    #
+    def cancelPendingDeletes():
+        layoutSelector.cancelDelete()
+        setsFactory.cancelDeletes()
+
+    menuBar = createMenuBar(layoutSelector.getComponents(), onNewSet=setsFactory.newSet,
+                            onDuplicateSet=setsFactory.duplicateActiveSet)
+    mainWindow = App(title, size, workspace, padding=0, spacing=0, header=menuBar)
+    mainWindow.bind(quitShortcut, quitApp)
+    mainWindow.bind(cancelKey, cancelPendingDeletes)
+    mainWindow.setsFactory = setsFactory
+    return mainWindow

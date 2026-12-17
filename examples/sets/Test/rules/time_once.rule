@@ -1,0 +1,10 @@
+Filetype: Buddy Rule
+Version: 1
+Name: Once at 07:30
+Enabled: true
+#
+Trigger: time
+Time: 07:30
+#
+Action: Toggle gate rule
+Times: 1

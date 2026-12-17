@@ -1,0 +1,11 @@
+Filetype: Buddy Rule
+Version: 1
+Name: Evening
+Enabled: true
+#
+Trigger: calendar
+Time: 22:30
+Days: all
+Date: *.*
+#
+Action: Good night

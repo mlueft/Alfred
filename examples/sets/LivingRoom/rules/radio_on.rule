@@ -1,0 +1,11 @@
+Filetype: Buddy Rule
+Version: 1
+Name: Radio on
+Enabled: true
+#
+Trigger: ir
+Protocol: NECext
+Address: 00 EF 00 00
+Command: 03 FC 00 00
+#
+Action: Radio on
