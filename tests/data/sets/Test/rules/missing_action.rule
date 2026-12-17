@@ -1,0 +1,9 @@
+Filetype: Buddy Rule
+Version: 1
+# error "No action Teleport"
+Name: def2
+Enabled: true
+#
+Trigger: manual
+#
+Action: Teleport

@@ -3,23 +3,23 @@
 #
 
 import weakref
-from pathlib import Path
 
-from blenderui.components import (Button, Column, Editor, FileBrowser, Label,
-                                  ListView, PathField, Row, TextField)
+from blenderui.components import Button, Column, Editor, Label, ListView, Row, TextField
 
 from alfred.controller.setController import SetError
 from alfred.view.gui.confirmButton import ConfirmButton
+from alfred.view.gui.folderDialog import askFolderInWindow, getDialogStart
 
 noFolderHint = "Choose a sets folder to start."
+missingFolderHint = "The sets folder was not found:"
+chooseFolderText = "Choose Sets Folder …"
 noSetsHint = "No sets yet. Click + to create one."
-trashQuestion = "To trash?"
-permanentQuestion = "Delete for good?"
-completeIcon = "FILE_FOLDER"
-incompleteIcon = "ERROR"
-listRows = 12
-
-
+trashQuestion = "Trash?"
+permanentQuestion = "Delete?"
+trashTooltip = "Delete the selected set: moves it to the trash (click twice)"
+permanentTooltip = ("Delete the selected set for good: there is no trash on this "
+                    "system (click twice)")
+listRows = 3  # minimum height of the set list in rows; it fills the rest
 ## Returns the list text of a set: its name with the number of rules and actions.
 #  @param  summary   the SetSummary
 #  @return str       e.g. "Office   7 rules, 5 actions"
@@ -52,9 +52,14 @@ def addWeakListener(controller, method):
 
 
 ## Content of one Sets area. All Sets areas share the same SetController.
+#  With a sets folder it shows the name field, four equally wide buttons (new,
+#  duplicate, rename, delete) and the list; without one (none chosen or not
+#  found) only a hint and one button that chooses the sets folder.
 #  @param  controller   the SetController
 #  @param  schedule     function(ms, fn) for the timeout of the delete question;
 #                       None = no timeout
+#  @param  askFolder    folder dialog function(initialDir) -> path or None;
+#                       None = askFolderInWindow
 #
 class SetsEditor:
 
@@ -62,19 +67,18 @@ class SetsEditor:
     #  @param  controller   the SetController
     #  @param  schedule     function(ms, fn) for the timeout of the delete question;
     #                       None = no timeout
+    #  @param  askFolder    folder dialog function(initialDir) -> path or None;
+    #                       None = askFolderInWindow
     #  @return nothing
     #
-    def __init__(self, controller, schedule=None):
+    def __init__(self, controller, schedule=None, askFolder=None):
         self.controller = controller
+        self.askFolder = askFolder or askFolderInWindow
         self.names = []
-        self.icons = []
         self.deleteButton = ConfirmButton("X", self.getDeleteQuestion, self.deleteActiveSet,
                                           schedule)
-        self.deleteButton.button.description = "Delete the selected set"
-        self.folderField = PathField("", directory=True, on_browse=self.chooseFolder,
-                                     on_change=self.onFolderTyped)
         self.hintLabel = Label(noFolderHint)
-        self.setList = ListView([], 0, rows=listRows, on_change=self.selectIndex,
+        self.setList = ListView([], 0, rows=listRows, fill=True, on_change=self.selectIndex,
                                 on_rename=self.renameAt)
         self.nameField = TextField("", placeholder="Set name")
         self.newButton = Button("", self.createSet, icon="ADD",
@@ -83,54 +87,60 @@ class SetsEditor:
                                  description="Duplicate the selected set")
         self.renameButton = Button("", self.renameSet, icon="GREASEPENCIL",
                                    description="Rename the selected set to the name in the field")
-        self.deleteButton.button.weight = 3  # room for the question
-        self.controls = Column(self.nameField,
-                               Row(self.newButton, self.copyButton, self.renameButton,
-                                   self.deleteButton.button, align=True))
+        self.buttons = Row(self.newButton, self.copyButton,
+                           self.renameButton, self.deleteButton.button, align=True)
+        self.chooseFolderButton = Button(chooseFolderText, self.chooseFolder, icon="FILE_FOLDER",
+                                         description="Choose the folder that holds the sets")
         self.messageLabel = Label("")
         self.activeLabel = Label("")
-        self.setView = Column(Label("Sets folder"), self.folderField, self.hintLabel,
-                              self.setList, self.controls, self.messageLabel, padding=8)
-        self.browser = FileBrowser(str(Path.home()), mode="directory",
-                                   on_submit=self.onFolderChosen, visible=False)
-        self.body = Column(self.setView, self.browser)
+        self.setView = Column(self.nameField, self.buttons, self.chooseFolderButton,
+                              self.messageLabel,
+                              self.hintLabel, self.setList, padding=8)
+        self.body = self.setView
         addWeakListener(controller, self.refresh)
         self.refresh()
 
     ## Returns the BUI editor for an area.
-    #  @return Editor   the editor with the set view (or the folder browser)
+    #  @return Editor   the editor with the set view
     #
     def createEditor(self):
         return Editor(self.body, header=[self.activeLabel])
 
     ## Shows the current state of the controller: folder, sets, active set.
-    #  Hides list and buttons and shows a hint while no sets folder is chosen.
+    #  Without a sets folder (none chosen or missing), shows a hint and the
+    #  choose button instead of the name field and the four buttons.
     #  @return nothing
     #
     def refresh(self):
         folder = self.controller.getSetsFolder()
-        self.folderField.set_value(folder or "", notify=False)
+        hasFolder = self.controller.hasSetsFolder()
         summaries = []
-        if folder:
+        if hasFolder:
             try:
                 summaries = self.controller.listSets()
             except SetError as error:
                 self.showMessage(str(error))
         self.names = [summary.name for summary in summaries]
         self.setList.items = [describeSet(summary) for summary in summaries]
-        self.icons = [completeIcon if summary.isComplete else incompleteIcon
-                      for summary in summaries]
-        self.setList.set("icons", self.icons)
-        active = self.controller.getActiveSet() if folder else None
+        active = self.controller.getActiveSet() if hasFolder else None
         index = self.names.index(active) if active in self.names else -1
         self.setList.set_value(index, notify=False)
         self.nameField.set_value(active or "", notify=False)
-        self.activeLabel.text = f"Active set: {active}" if active else ""
+        self.activeLabel.text = active or ""
         hasSets = bool(self.names)
-        self.hintLabel.text = noSetsHint if folder else noFolderHint
+        if hasFolder:
+            self.hintLabel.text = noSetsHint
+        elif folder:
+            self.hintLabel.text = f"{missingFolderHint} {folder}"
+        else:
+            self.hintLabel.text = noFolderHint
         self.hintLabel.visible = not hasSets
         self.setList.visible = hasSets
-        self.controls.visible = bool(folder)
+        self.nameField.visible = hasFolder
+        self.buttons.visible = hasFolder
+        self.chooseFolderButton.visible = not hasFolder
+        self.deleteButton.button.description = (trashTooltip if self.controller.isTrashAvailable()
+                                                 else permanentTooltip)
         self.copyButton.enabled = active is not None
         self.renameButton.enabled = active is not None
         self.deleteButton.button.enabled = active is not None
@@ -142,12 +152,6 @@ class SetsEditor:
     #
     def getNames(self):
         return list(self.names)
-
-    ## Returns the icon names of the list entries (complete or incomplete set).
-    #  @return list   the icon names in the order of the list
-    #
-    def getIcons(self):
-        return list(self.icons)
 
     ## Shows a message below the buttons (e.g. an error); "" clears it.
     #  @param  text   the message
@@ -237,7 +241,7 @@ class SetsEditor:
             self.showMessage(message)
 
     ## Returns the question for deleting the active set.
-    #  @return str    "To trash?" or, without a trash, "Delete for good?";
+    #  @return str    "Trash?" or, without a trash, "Delete?";
     #                 None if there is no active set
     #
     def getDeleteQuestion(self):
@@ -258,36 +262,16 @@ class SetsEditor:
     def cancelDelete(self):
         self.deleteButton.cancel()
 
-    ## Shows the folder browser instead of the set view.
-    #  @return None   (PathField's on_browse: no path is returned directly)
+    ## Opens the folder dialog in its own window (at the current sets folder, or
+    #  the home folder) and makes the chosen folder the sets folder.
+    #  Cancelling changes nothing; errors are shown below the button.
+    #  @return nothing
     #
     def chooseFolder(self):
         self.cancelDelete()
-        folder = self.controller.getSetsFolder()
-        self.browser.directory = folder if folder and Path(folder).is_dir() else str(Path.home())
-        self.setView.visible = False
-        self.browser.visible = True
-        return None
-
-    ## Takes the result of the folder browser and shows the set view again.
-    #  @param  paths   the chosen paths; [] = cancelled
-    #  @return nothing
-    #
-    def onFolderChosen(self, paths):
-        self.browser.visible = False
-        self.setView.visible = True
-        if paths:
-            self.run(lambda: self.controller.setSetsFolder(paths[0]))
-
-    ## Takes a folder path typed into the folder field.
-    #  @param  path   the typed path
-    #  @return nothing
-    #
-    def onFolderTyped(self, path):
-        if path.strip() == (self.controller.getSetsFolder() or ""):
-            return
-        if not self.run(lambda: self.controller.setSetsFolder(path)):
-            self.folderField.set_value(self.controller.getSetsFolder() or "", notify=False)
+        folder = self.askFolder(getDialogStart(self.controller))
+        if folder:
+            self.run(lambda: self.controller.setSetsFolder(folder))
 
 
 ## Creates the Sets editors for the areas and keeps track of them, so that
@@ -296,6 +280,8 @@ class SetsEditor:
 #  @param  controller   the SetController
 #  @param  schedule     function(ms, fn) for the timeout of the delete question;
 #                       None = no timeout
+#  @param  askFolder    folder dialog function(initialDir) -> path or None;
+#                       None = askFolderInWindow
 #
 class SetsEditorFactory:
 
@@ -303,11 +289,14 @@ class SetsEditorFactory:
     #  @param  controller   the SetController
     #  @param  schedule     function(ms, fn) for the timeout of the delete question;
     #                       None = no timeout
+    #  @param  askFolder    folder dialog function(initialDir) -> path or None;
+    #                       None = askFolderInWindow
     #  @return nothing
     #
-    def __init__(self, controller, schedule=None):
+    def __init__(self, controller, schedule=None, askFolder=None):
         self.controller = controller
         self.schedule = schedule
+        self.askFolder = askFolder or askFolderInWindow
         self.editors = weakref.WeakSet()
 
     ## Creates the editor for one area (called by BUI's Screen).
@@ -315,7 +304,7 @@ class SetsEditorFactory:
     #  @return Editor   the Sets editor
     #
     def __call__(self, area):
-        editor = SetsEditor(self.controller, self.schedule)
+        editor = SetsEditor(self.controller, self.schedule, self.askFolder)
         self.editors.add(editor)
         return editor.createEditor()
 

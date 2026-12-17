@@ -1,0 +1,11 @@
+Filetype: Buddy Rule
+Version: 1
+Name: TV off
+Enabled: true
+#
+Trigger: ir
+Protocol: NEC
+Address: 04 00 00 00
+Command: 02 00 00 00
+#
+Action: TV off

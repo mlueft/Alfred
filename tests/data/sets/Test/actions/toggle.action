@@ -1,0 +1,7 @@
+Filetype: Buddy Action
+Version: 1
+Name: Toggle gate rule
+#
+Step: rule
+Rule: gate.rule
+Mode: toggle

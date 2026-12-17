@@ -76,14 +76,20 @@ must be followed.
 
 ## Data and storage
 
-- Sets live in a **sets folder chosen by the user**: one subfolder per set,
-  with the structure of `apps_data/buddy/` (`rules/`, `actions/`,
-  `settings.conf`).
+- Sets live in a **sets folder chosen by the user**: one subfolder per set
+  with the folders `rules/` and `actions/` of `apps_data/buddy/`.
+- Buddy's `settings.conf` is **not part of a set**: it holds Buddy's global
+  settings. Sets, the template and the example sets contain no `settings.conf`.
 - Set names: letters, digits, spaces, `-` and `_`, at most 31 characters;
   names are compared case-insensitively (FAT SD cards).
 - Deleting a set moves it to the system trash (`gio trash`). If no trash is
   available, Alfred asks whether to delete it for good (CLI: `--permanent`).
-- Without a sets folder, the Sets editor shows a hint (no start dialog).
+- The sets folder is chosen in the **settings dialog** (File > Settings, a
+  window of its own). Without a sets folder (none chosen or missing), the Sets
+  editor shows a hint and, instead of its four buttons, one button that opens
+  the same folder dialog (no start dialog).
+- New sets are copies of the **template set** `alfred/templates/sets/Default/`
+  (Buddy's first-start actions Buzz and Demo, no rules).
 - Alfred's own config lives in `~/.config/alfred/` (`layouts.json`, later
   `alfred.conf`). Only the running program writes there. During development,
   do not create or change files there; tests use temporary paths.
@@ -100,8 +106,9 @@ The global rules for writing tests apply. In this project:
 - `tests/conftest.py` redirects HOME and XDG_CONFIG_HOME to a temporary
   folder for every test. Never weaken this; tests must not touch real user data.
 - Tests never use the real system trash: use the `makeTrash` fixture
-  (conftest.py). Tests that need sets use the `exampleSets` fixture (a copy of
-  `examples/sets/`); never change the examples in the project.
+  (conftest.py). Tests that need sets use the `testSets` fixture, a copy of
+  the fixed test data in `tests/data/sets/`. Tests never use `examples/sets/`:
+  those sets are for trying Alfred out and may be changed at any time.
 - CLI tests call `main([...])` or `runCommand(...)` directly and check text,
   JSON and exit codes. `testCliDoesNotImportBui` guards the MVC rule.
 - GUI tests are headless (`App.render_raster`); a component must be part of

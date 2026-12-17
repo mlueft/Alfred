@@ -1,0 +1,13 @@
+Filetype: Buddy Action
+Version: 1
+Name: Battery low
+#
+Step: led
+Color: yellow
+State: on
+Brightness: 30
+#
+Step: sound
+Frequency: 440
+Ms: 500
+Volume: 30

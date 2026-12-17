@@ -1,0 +1,11 @@
+Filetype: Buddy Action
+Version: 1
+Name: Radio on
+#
+Step: sound
+Frequency: 880
+Ms: 150
+#
+Step: ir
+File: Remote.ir
+Signal: Radio

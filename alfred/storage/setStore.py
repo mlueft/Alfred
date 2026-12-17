@@ -1,5 +1,6 @@
-## The sets folder on disk: one subfolder per set with the structure of
-#  apps_data/buddy/ (rules/, actions/, settings.conf).
+## The sets folder on disk: one subfolder per set with the folders rules/ and
+#  actions/ of apps_data/buddy/. Buddy's global settings (settings.conf) are not
+#  part of a set.
 #  The store checks no names; that is the job of the set controller.
 #
 
@@ -7,12 +8,10 @@ import shutil
 from pathlib import Path
 
 from alfred.model.buddySet import SetSummary
-from alfred.model.buddySettings import formatSettings
 from alfred.storage.trash import Trash
 
 rulesDirName = "rules"
 actionsDirName = "actions"
-settingsFileName = "settings.conf"
 ruleFileExt = ".rule"
 actionFileExt = ".action"
 
@@ -91,24 +90,33 @@ class SetStore:
             missing.append(rulesDirName)
         if not actions.is_dir():
             missing.append(actionsDirName)
-        if not (folder / settingsFileName).is_file():
-            missing.append(settingsFileName)
         return SetSummary(name, countFiles(rules, ruleFileExt),
                           countFiles(actions, actionFileExt), tuple(missing))
 
-    ## Creates a new set with empty rules/ and actions/ folders and a
-    #  settings.conf with Buddy's default values.
-    #  Creates the sets folder if it does not exist.
-    #  @param  name      the name of the new set
-    #  @return nothing   (raises FileExistsError if the folder exists)
+    ## Creates a new set: a copy of a template set, or empty rules/ and actions/
+    #  folders.
+    #  Hidden files of the template (e.g. .gitkeep) are not copied; missing
+    #  rules/ and actions/ folders are created. Creates the sets folder if it
+    #  does not exist.
+    #  @param  name       the name of the new set
+    #  @param  template   folder of the template set (str or Path); None = empty set
+    #  @return nothing    (raises FileExistsError if the folder exists,
+    #                     FileNotFoundError if the template is missing; then no
+    #                     set folder is created)
     #
-    def create(self, name):
-        self.folder.mkdir(parents=True, exist_ok=True)
+    def create(self, name, template=None):
         folder = self.folder / name
-        folder.mkdir()  # raises FileExistsError
-        (folder / rulesDirName).mkdir()
-        (folder / actionsDirName).mkdir()
-        (folder / settingsFileName).write_text(formatSettings(), encoding="utf-8")
+        if folder.exists():
+            raise FileExistsError(name)
+        if template is not None and not Path(template).is_dir():
+            raise FileNotFoundError(str(template))
+        self.folder.mkdir(parents=True, exist_ok=True)
+        if template is None:
+            folder.mkdir()
+        else:
+            shutil.copytree(template, folder, ignore=shutil.ignore_patterns(".*"))
+        (folder / rulesDirName).mkdir(exist_ok=True)
+        (folder / actionsDirName).mkdir(exist_ok=True)
 
     ## Copies a set with all its files.
     #  @param  source    the exact name of an existing set

@@ -1,0 +1,23 @@
+Filetype: Buddy Action
+Version: 1
+Name: Pomodoro end
+#
+Step: led
+Color: green
+State: on
+#
+Step: sound
+Frequency: 1047
+Ms: 200
+Volume: 60
+#
+Step: vibration
+Ms: 400
+Strength: 70
+#
+Step: delay
+Ms: 3000
+#
+Step: led
+Color: green
+State: off

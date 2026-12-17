@@ -1,0 +1,6 @@
+Filetype: Buddy Action
+Version: 1
+# "gpio" is planned: Buddy shows this action as an error ("gpio: not yet")
+Name: Planned step
+#
+Step: gpio

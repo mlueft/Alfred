@@ -6,6 +6,7 @@ import re
 from pathlib import Path
 
 from alfred.storage.setStore import SetStore
+from alfred.storage.templates import getTemplateSetFolder
 from alfred.storage.trash import Trash
 
 maxNameLength = 31
@@ -34,19 +35,24 @@ class TrashUnavailableError(SetError):
 
 ## Manages the sets in the sets folder stored in Alfred's config.
 #  Listeners are called after every change (folder, sets, active set).
-#  @param  config   the AppConfig with the sets folder and the active set
-#  @param  trash    the Trash used for deleting; None = the system trash
+#  @param  config     the AppConfig with the sets folder and the active set
+#  @param  trash      the Trash used for deleting; None = the system trash
+#  @param  template   folder of the template set for new sets; None = the
+#                     template shipped with Alfred
 #
 class SetController:
 
-    ## Remembers config and trash; nothing is read or written yet.
-    #  @param  config   the AppConfig with the sets folder and the active set
-    #  @param  trash    the Trash used for deleting; None = the system trash
+    ## Remembers config, trash and template; nothing is read or written yet.
+    #  @param  config     the AppConfig with the sets folder and the active set
+    #  @param  trash      the Trash used for deleting; None = the system trash
+    #  @param  template   folder of the template set for new sets; None = the
+    #                     template shipped with Alfred
     #  @return nothing
     #
-    def __init__(self, config, trash=None):
+    def __init__(self, config, trash=None, template=None):
         self.config = config
         self.trash = trash or Trash()
+        self.template = Path(template) if template else getTemplateSetFolder()
         self.listeners = []
 
     ## Registers a function that is called after every change.
@@ -77,6 +83,14 @@ class SetController:
     #
     def getSetsFolder(self):
         return self.config.getSetsFolder() or None
+
+    ## Tells whether a sets folder is chosen and exists as a folder.
+    #  @return True   if the chosen sets folder exists; False if none is chosen
+    #                 or it is missing (e.g. a removed drive)
+    #
+    def hasSetsFolder(self):
+        folder = self.getSetsFolder()
+        return bool(folder) and Path(folder).is_dir()
 
     ## Chooses the sets folder and stores it; a missing folder is created.
     #  The active set is kept only if the new folder has a set with its name.
@@ -158,7 +172,7 @@ class SetController:
                 return name
             number += 1
 
-    ## Creates a new, empty set and makes it the active set.
+    ## Creates a new set as a copy of the template set and makes it the active set.
     #  @param  name   the name; None = "New Set", "New Set 2", … (first free one)
     #  @return str    the name of the new set (raises SetError on an invalid name)
     #
@@ -166,7 +180,7 @@ class SetController:
         store = self.getStore()
         name = self.findFreeName(newSetName) if name is None else self.validateName(name)
         try:
-            store.create(name)
+            store.create(name, self.template)
         except OSError as error:
             raise SetError(f'Cannot create "{name}": {error.strerror or error}') from error
         self.config.setActiveSet(name)

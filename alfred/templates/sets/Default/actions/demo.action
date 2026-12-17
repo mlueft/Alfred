@@ -1,0 +1,20 @@
+Filetype: Buddy Action
+Version: 1
+# Example action: light on, sound, vibration, wait, light off
+Name: Demo
+#
+Step: backlight
+Mode: on
+#
+Step: sound
+Frequency: 880
+Ms: 150
+#
+Step: vibration
+Ms: 200
+#
+Step: delay
+Ms: 2000
+#
+Step: backlight
+Mode: auto

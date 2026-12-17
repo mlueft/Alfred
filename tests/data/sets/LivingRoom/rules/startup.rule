@@ -1,0 +1,8 @@
+Filetype: Buddy Rule
+Version: 1
+Name: Hello
+Enabled: true
+#
+Trigger: startup
+#
+Action: Buzz

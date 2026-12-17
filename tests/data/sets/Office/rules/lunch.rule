@@ -1,0 +1,11 @@
+Filetype: Buddy Rule
+Version: 1
+Name: Lunch
+Enabled: true
+#
+Trigger: calendar
+Time: 12:00
+Days: mon,tue,wed,thu,fri
+Date: *.*
+#
+Action: Lunch

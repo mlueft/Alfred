@@ -1,0 +1,11 @@
+Filetype: Buddy Rule
+Version: 1
+Name: Pomodoro
+Enabled: true
+#
+Trigger: countdown
+Duration: 00:25
+Repeat: true
+#
+Action: Pomodoro end
+Times: 4

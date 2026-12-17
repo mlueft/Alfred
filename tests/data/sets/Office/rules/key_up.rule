@@ -1,0 +1,10 @@
+Filetype: Buddy Rule
+Version: 1
+Name: Start pomodoro
+Enabled: true
+#
+Trigger: button
+Key: up
+Press: long
+#
+Action: Buzz

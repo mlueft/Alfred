@@ -1,0 +1,10 @@
+Filetype: Buddy Rule
+Version: 1
+Name: Charged
+Enabled: true
+#
+Trigger: charging
+Event: full
+#
+Action: Buzz
+Times: 1

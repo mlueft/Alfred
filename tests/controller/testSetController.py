@@ -8,16 +8,16 @@ from alfred.controller.setController import (SetController, SetError, TrashUnava
 from alfred.storage.appConfig import AppConfig
 
 
-## A controller whose config points to a copy of the example sets.
+## A controller whose config points to a copy of the test sets.
 #  @param  tmp_path        pytest's temporary folder
-#  @param  exampleSets     copy of the example sets
+#  @param  testSets        copy of the test sets
 #  @param  makeTrash       factory for test trashes
 #  @return SetController   the controller
 #
 @pytest.fixture
-def controller(tmp_path, exampleSets, makeTrash):
+def controller(tmp_path, testSets, makeTrash):
     config = AppConfig(tmp_path / "alfred.conf")
-    config.setSetsFolder(exampleSets)
+    config.setSetsFolder(testSets)
     return SetController(config, makeTrash())
 
 
@@ -92,7 +92,7 @@ def testSetSetsFolderErrors(emptyController, tmp_path):
 
 
 ## Changing the folder keeps the active set only if the new folder has it.
-#  @param  controller   controller for the example sets
+#  @param  controller   controller for the test sets
 #  @param  tmp_path     pytest's temporary folder
 #  @return nothing
 #
@@ -110,7 +110,7 @@ def testSetSetsFolderChecksActiveSet(controller, tmp_path):
 
 
 ## listSets returns a summary per set, sorted by name.
-#  @param  controller   controller for the example sets
+#  @param  controller   controller for the test sets
 #  @return nothing
 #
 def testListSets(controller):
@@ -130,13 +130,13 @@ def testListSetsWithoutFolder(emptyController):
 
 
 ## A stored folder that was removed later has no sets.
-#  @param  controller    controller for the example sets
-#  @param  exampleSets   copy of the example sets
+#  @param  controller    controller for the test sets
+#  @param  testSets      copy of the test sets
 #  @return nothing
 #
-def testListSetsOfRemovedFolder(controller, exampleSets):
+def testListSetsOfRemovedFolder(controller, testSets):
     import shutil
-    shutil.rmtree(exampleSets)
+    shutil.rmtree(testSets)
     assert controller.listSets() == []
 
 
@@ -144,7 +144,7 @@ def testListSetsOfRemovedFolder(controller, exampleSets):
 
 
 ## validateName returns the name without spaces at both ends.
-#  @param  controller   controller for the example sets
+#  @param  controller   controller for the test sets
 #  @return nothing
 #
 def testValidateNameStrips(controller):
@@ -152,7 +152,7 @@ def testValidateNameStrips(controller):
 
 
 ## Letters with umlauts and digits are allowed.
-#  @param  controller   controller for the example sets
+#  @param  controller   controller for the test sets
 #  @return nothing
 #
 def testValidateNameAllowsUmlauts(controller):
@@ -160,7 +160,7 @@ def testValidateNameAllowsUmlauts(controller):
 
 
 ## Exactly 31 characters are allowed, 32 are not.
-#  @param  controller   controller for the example sets
+#  @param  controller   controller for the test sets
 #  @return nothing
 #
 def testValidateNameLength(controller):
@@ -171,7 +171,7 @@ def testValidateNameLength(controller):
 
 
 ## Empty names and other characters are refused.
-#  @param  controller   controller for the example sets
+#  @param  controller   controller for the test sets
 #  @param  name         an invalid name
 #  @return nothing
 #
@@ -183,7 +183,7 @@ def testValidateNameRefusesInvalid(controller, name):
 
 
 ## A name of an existing set is refused, ignoring case.
-#  @param  controller   controller for the example sets
+#  @param  controller   controller for the test sets
 #  @return nothing
 #
 def testValidateNameRefusesDuplicates(controller):
@@ -193,7 +193,7 @@ def testValidateNameRefusesDuplicates(controller):
 
 
 ## With ignore, the name of that set is allowed (renaming, also case only).
-#  @param  controller   controller for the example sets
+#  @param  controller   controller for the test sets
 #  @return nothing
 #
 def testValidateNameIgnore(controller):
@@ -203,7 +203,7 @@ def testValidateNameIgnore(controller):
 
 
 ## resolveName finds a set ignoring case and spaces at both ends.
-#  @param  controller   controller for the example sets
+#  @param  controller   controller for the test sets
 #  @return nothing
 #
 def testResolveName(controller):
@@ -225,7 +225,7 @@ def testResolveNameWithoutFolder(emptyController):
 
 
 ## createSet creates the set, makes it active and calls listeners.
-#  @param  controller   controller for the example sets
+#  @param  controller   controller for the test sets
 #  @return nothing
 #
 def testCreateSet(controller):
@@ -237,7 +237,7 @@ def testCreateSet(controller):
 
 
 ## Without a name, createSet uses the first free automatic name.
-#  @param  controller   controller for the example sets
+#  @param  controller   controller for the test sets
 #  @return nothing
 #
 def testCreateSetAutomaticNames(controller):
@@ -249,7 +249,7 @@ def testCreateSetAutomaticNames(controller):
 
 
 ## createSet refuses invalid and used names.
-#  @param  controller   controller for the example sets
+#  @param  controller   controller for the test sets
 #  @return nothing
 #
 def testCreateSetErrors(controller):
@@ -271,7 +271,7 @@ def testCreateSetWithoutFolder(emptyController):
 
 
 ## duplicateSet copies under the given name and makes the copy active.
-#  @param  controller   controller for the example sets
+#  @param  controller   controller for the test sets
 #  @return nothing
 #
 def testDuplicateSet(controller):
@@ -282,7 +282,7 @@ def testDuplicateSet(controller):
 
 
 ## Without a target, the copy is named "<source> copy", then "… copy 2".
-#  @param  controller   controller for the example sets
+#  @param  controller   controller for the test sets
 #  @return nothing
 #
 def testDuplicateSetAutomaticNames(controller):
@@ -291,7 +291,7 @@ def testDuplicateSetAutomaticNames(controller):
 
 
 ## An automatic copy name is shortened so that it fits into 31 characters.
-#  @param  controller   controller for the example sets
+#  @param  controller   controller for the test sets
 #  @return nothing
 #
 def testDuplicateSetShortensLongNames(controller):
@@ -303,7 +303,7 @@ def testDuplicateSetShortensLongNames(controller):
 
 
 ## duplicateSet refuses a missing source and an invalid target.
-#  @param  controller   controller for the example sets
+#  @param  controller   controller for the test sets
 #  @return nothing
 #
 def testDuplicateSetErrors(controller):
@@ -317,7 +317,7 @@ def testDuplicateSetErrors(controller):
 
 
 ## renameSet renames; the active set follows; listeners are called.
-#  @param  controller   controller for the example sets
+#  @param  controller   controller for the test sets
 #  @return nothing
 #
 def testRenameSet(controller):
@@ -329,7 +329,7 @@ def testRenameSet(controller):
 
 
 ## Renaming another set keeps the active set.
-#  @param  controller   controller for the example sets
+#  @param  controller   controller for the test sets
 #  @return nothing
 #
 def testRenameOtherSetKeepsActive(controller):
@@ -339,7 +339,7 @@ def testRenameOtherSetKeepsActive(controller):
 
 
 ## renameSet allows a change of case only.
-#  @param  controller   controller for the example sets
+#  @param  controller   controller for the test sets
 #  @return nothing
 #
 def testRenameSetCaseOnly(controller):
@@ -348,7 +348,7 @@ def testRenameSetCaseOnly(controller):
 
 
 ## renameSet refuses a missing set and an invalid or used new name.
-#  @param  controller   controller for the example sets
+#  @param  controller   controller for the test sets
 #  @return nothing
 #
 def testRenameSetErrors(controller):
@@ -364,73 +364,73 @@ def testRenameSetErrors(controller):
 
 ## deleteSet moves the set to the trash by default.
 #  @param  tmp_path      pytest's temporary folder
-#  @param  exampleSets   copy of the example sets
+#  @param  testSets      copy of the test sets
 #  @param  makeTrash     factory for test trashes
 #  @return nothing
 #
-def testDeleteSetToTrash(tmp_path, exampleSets, makeTrash):
+def testDeleteSetToTrash(tmp_path, testSets, makeTrash):
     trash = makeTrash()
     config = AppConfig(tmp_path / "alfred.conf")
-    config.setSetsFolder(exampleSets)
+    config.setSetsFolder(testSets)
     controller = SetController(config, trash)
     calls = countCalls(controller)
     assert controller.deleteSet("office") == deletedToTrash
-    assert trash.moved == [exampleSets / "Office"]
+    assert trash.moved == [testSets / "Office"]
     assert "Office" not in [s.name for s in controller.listSets()]
     assert calls
 
 
 ## With permanent=True, the set is deleted without the trash.
 #  @param  tmp_path      pytest's temporary folder
-#  @param  exampleSets   copy of the example sets
+#  @param  testSets      copy of the test sets
 #  @param  makeTrash     factory for test trashes
 #  @return nothing
 #
-def testDeleteSetPermanently(tmp_path, exampleSets, makeTrash):
+def testDeleteSetPermanently(tmp_path, testSets, makeTrash):
     trash = makeTrash()
     config = AppConfig(tmp_path / "alfred.conf")
-    config.setSetsFolder(exampleSets)
+    config.setSetsFolder(testSets)
     controller = SetController(config, trash)
     assert controller.deleteSet("Office", permanent=True) == deletedPermanently
     assert trash.moved == []
-    assert not (exampleSets / "Office").exists()
+    assert not (testSets / "Office").exists()
 
 
 ## Without a trash, deleteSet raises TrashUnavailableError and keeps the set.
 #  @param  tmp_path      pytest's temporary folder
-#  @param  exampleSets   copy of the example sets
+#  @param  testSets      copy of the test sets
 #  @param  makeTrash     factory for test trashes
 #  @return nothing
 #
-def testDeleteSetWithoutTrash(tmp_path, exampleSets, makeTrash):
+def testDeleteSetWithoutTrash(tmp_path, testSets, makeTrash):
     config = AppConfig(tmp_path / "alfred.conf")
-    config.setSetsFolder(exampleSets)
+    config.setSetsFolder(testSets)
     controller = SetController(config, makeTrash(available=False))
     assert not controller.isTrashAvailable()
     with pytest.raises(TrashUnavailableError):
         controller.deleteSet("Office")
-    assert (exampleSets / "Office").exists()
+    assert (testSets / "Office").exists()
     assert controller.deleteSet("Office", permanent=True) == deletedPermanently
 
 
 ## A failing trash raises SetError and keeps the set.
 #  @param  tmp_path      pytest's temporary folder
-#  @param  exampleSets   copy of the example sets
+#  @param  testSets      copy of the test sets
 #  @param  makeTrash     factory for test trashes
 #  @return nothing
 #
-def testDeleteSetTrashFails(tmp_path, exampleSets, makeTrash):
+def testDeleteSetTrashFails(tmp_path, testSets, makeTrash):
     config = AppConfig(tmp_path / "alfred.conf")
-    config.setSetsFolder(exampleSets)
+    config.setSetsFolder(testSets)
     controller = SetController(config, makeTrash(succeed=False))
     with pytest.raises(SetError) as error:
         controller.deleteSet("Office")
     assert not isinstance(error.value, TrashUnavailableError)
-    assert (exampleSets / "Office").exists()
+    assert (testSets / "Office").exists()
 
 
 ## Deleting the active set leaves no active set; deleting another keeps it.
-#  @param  controller   controller for the example sets
+#  @param  controller   controller for the test sets
 #  @return nothing
 #
 def testDeleteSetActive(controller):
@@ -442,7 +442,7 @@ def testDeleteSetActive(controller):
 
 
 ## deleteSet refuses a missing set.
-#  @param  controller   controller for the example sets
+#  @param  controller   controller for the test sets
 #  @return nothing
 #
 def testDeleteSetMissing(controller):
@@ -454,7 +454,7 @@ def testDeleteSetMissing(controller):
 
 
 ## Without a choice, there is no active set.
-#  @param  controller   controller for the example sets
+#  @param  controller   controller for the test sets
 #  @return nothing
 #
 def testNoActiveSet(controller):
@@ -462,7 +462,7 @@ def testNoActiveSet(controller):
 
 
 ## setActiveSet stores the name as on disk and calls listeners.
-#  @param  controller   controller for the example sets
+#  @param  controller   controller for the test sets
 #  @param  tmp_path     pytest's temporary folder
 #  @return nothing
 #
@@ -475,7 +475,7 @@ def testSetActiveSet(controller, tmp_path):
 
 
 ## setActiveSet(None) removes the active set.
-#  @param  controller   controller for the example sets
+#  @param  controller   controller for the test sets
 #  @return nothing
 #
 def testSetActiveSetNone(controller):
@@ -485,7 +485,7 @@ def testSetActiveSetNone(controller):
 
 
 ## setActiveSet refuses a missing set and keeps the old one.
-#  @param  controller   controller for the example sets
+#  @param  controller   controller for the test sets
 #  @return nothing
 #
 def testSetActiveSetMissing(controller):
@@ -496,12 +496,92 @@ def testSetActiveSetMissing(controller):
 
 
 ## A stored active set whose folder was removed counts as no active set.
-#  @param  controller    controller for the example sets
-#  @param  exampleSets   copy of the example sets
+#  @param  controller    controller for the test sets
+#  @param  testSets      copy of the test sets
 #  @return nothing
 #
-def testActiveSetRemovedOutside(controller, exampleSets):
+def testActiveSetRemovedOutside(controller, testSets):
     import shutil
     controller.setActiveSet("Office")
-    shutil.rmtree(exampleSets / "Office")
+    shutil.rmtree(testSets / "Office")
     assert controller.getActiveSet() is None
+
+
+# ---------------------------------------------------------------- template
+
+
+## By default, a new set is a copy of the template shipped with Alfred.
+#  @param  controller    controller for the test sets
+#  @param  testSets      copy of the test sets
+#  @return nothing
+#
+def testCreateSetUsesShippedTemplate(controller, testSets):
+    from alfred.storage.templates import getTemplateSetFolder
+    controller.createSet("Kitchen")
+    template = getTemplateSetFolder()
+    for name in ["buzz.action", "demo.action"]:
+        assert ((testSets / "Kitchen" / "actions" / name).read_text()
+                == (template / "actions" / name).read_text())
+    kitchen = [s for s in controller.listSets() if s.name == "Kitchen"][0]
+    assert (kitchen.ruleCount, kitchen.actionCount, kitchen.isComplete) == (0, 2, True)
+
+
+## A given template is used for new sets.
+#  @param  tmp_path      pytest's temporary folder
+#  @param  testSets      copy of the test sets
+#  @param  makeTrash     factory for test trashes
+#  @return nothing
+#
+def testCreateSetUsesGivenTemplate(tmp_path, testSets, makeTrash):
+    config = AppConfig(tmp_path / "alfred.conf")
+    config.setSetsFolder(testSets)
+    controller = SetController(config, makeTrash(), template=testSets / "Office")
+    controller.createSet("Work")
+    work = [s for s in controller.listSets() if s.name == "Work"][0]
+    assert (work.ruleCount, work.actionCount) == (7, 5)
+
+
+## A missing template is a SetError; no set is created.
+#  @param  tmp_path      pytest's temporary folder
+#  @param  testSets      copy of the test sets
+#  @param  makeTrash     factory for test trashes
+#  @return nothing
+#
+def testCreateSetMissingTemplate(tmp_path, testSets, makeTrash):
+    config = AppConfig(tmp_path / "alfred.conf")
+    config.setSetsFolder(testSets)
+    controller = SetController(config, makeTrash(), template=tmp_path / "missing")
+    with pytest.raises(SetError):
+        controller.createSet("Work")
+    assert "Work" not in [s.name for s in controller.listSets()]
+
+
+# ---------------------------------------------------------------- folder exists
+
+
+## hasSetsFolder is False without a chosen folder.
+#  @param  emptyController   controller without a sets folder
+#  @return nothing
+#
+def testHasSetsFolderWithoutFolder(emptyController):
+    assert emptyController.hasSetsFolder() is False
+
+
+## hasSetsFolder is True for a chosen, existing folder.
+#  @param  controller   controller for the test sets
+#  @return nothing
+#
+def testHasSetsFolderExisting(controller):
+    assert controller.hasSetsFolder() is True
+
+
+## hasSetsFolder is False if the chosen folder was removed; the choice stays.
+#  @param  controller   controller for the test sets
+#  @param  testSets     copy of the test sets
+#  @return nothing
+#
+def testHasSetsFolderRemoved(controller, testSets):
+    import shutil
+    shutil.rmtree(testSets)
+    assert controller.hasSetsFolder() is False
+    assert controller.getSetsFolder() == str(testSets)

@@ -11,6 +11,7 @@ from alfred.storage.layoutStore import LayoutStore
 from alfred.view.gui.layoutSelector import LayoutSelector, cancelKey
 from alfred.view.gui.menuBar import createMenuBar, quitApp, quitShortcut
 from alfred.view.gui.setsEditor import SetsEditorFactory
+from alfred.view.gui.settingsDialog import SettingsDialog
 from alfred.view.gui.workspace import createWorkspace
 
 defaultSize = (1280, 800)
@@ -37,10 +38,15 @@ def scheduleOnWindow(app, ms, fn):
 #  @param  size            window size as (width, height) in pixels
 #  @param  layoutStore     where saved layouts are kept; None = layouts.json in the config folder
 #  @param  setController   the SetController; None = one for alfred.conf in the config folder
+#  @param  askFolder       folder dialog of the settings dialog and the Sets editors,
+#                          function(initialDir) -> path or None; None = Blender's file
+#                          browser in its own window
 #  @return App             the main window; its attribute setsFactory holds the
-#                          SetsEditorFactory of the Sets areas
+#                          SetsEditorFactory of the Sets areas, settingsDialog the
+#                          SettingsDialog (File > Settings)
 #
-def createMainWindow(title=appName, size=defaultSize, layoutStore=None, setController=None):
+def createMainWindow(title=appName, size=defaultSize, layoutStore=None, setController=None,
+                     askFolder=None):
 
     ## Runs a function once after a delay on the main window (for timeouts).
     #  @param  ms     delay in milliseconds
@@ -50,7 +56,9 @@ def createMainWindow(title=appName, size=defaultSize, layoutStore=None, setContr
     def schedule(ms, fn):
         return scheduleOnWindow(mainWindow, ms, fn)
 
-    setsFactory = SetsEditorFactory(setController or SetController(AppConfig()), schedule)
+    setController = setController or SetController(AppConfig())
+    setsFactory = SetsEditorFactory(setController, schedule, askFolder)
+    settingsDialog = SettingsDialog(setController, askFolder)
     workspace = createWorkspace(setsFactory)
     layoutController = LayoutController(layoutStore or LayoutStore())
     layoutSelector = LayoutSelector(workspace, layoutController, schedule)
@@ -63,9 +71,11 @@ def createMainWindow(title=appName, size=defaultSize, layoutStore=None, setContr
         setsFactory.cancelDeletes()
 
     menuBar = createMenuBar(layoutSelector.getComponents(), onNewSet=setsFactory.newSet,
-                            onDuplicateSet=setsFactory.duplicateActiveSet)
+                            onDuplicateSet=setsFactory.duplicateActiveSet,
+                            onSettings=settingsDialog.show)
     mainWindow = App(title, size, workspace, padding=0, spacing=0, header=menuBar)
     mainWindow.bind(quitShortcut, quitApp)
     mainWindow.bind(cancelKey, cancelPendingDeletes)
     mainWindow.setsFactory = setsFactory
+    mainWindow.settingsDialog = settingsDialog
     return mainWindow

@@ -155,3 +155,20 @@ def testQuestionIsAskedEachTime():
     button.cancel()
     button.click()
     assert button.button.text == "Two?"
+
+
+## While the question is shown, the icon is hidden so the text gets the whole
+#  width; afterwards (confirm, cancel or timeout) the icon is back.
+#  @return nothing
+#
+def testIconHiddenDuringQuestion():
+    calls = []
+    button, _ = makeButton(schedule=lambda ms, fn: calls.append(fn))
+    assert button.getIcon() == "X"
+    for finish in (button.click, button.cancel, lambda: calls[-1]()):
+        button.click()
+        assert button.getIcon() is None
+        assert button.button.text == "Sure?"
+        finish()
+        assert button.getIcon() == "X"
+        assert button.button.text == ""

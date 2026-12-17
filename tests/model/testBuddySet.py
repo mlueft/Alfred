@@ -22,11 +22,11 @@ def testIncompleteWithMissingParts():
 #  @return nothing
 #
 def testToDict():
-    summary = SetSummary("Broken", 2, 0, ("actions", "settings.conf"))
+    summary = SetSummary("Broken", 2, 0, ("rules", "actions"))
     assert summary.toDict() == {
         "name": "Broken",
         "rules": 2,
         "actions": 0,
         "complete": False,
-        "missing": ["actions", "settings.conf"],
+        "missing": ["rules", "actions"],
     }

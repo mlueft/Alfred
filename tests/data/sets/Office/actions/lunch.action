@@ -1,0 +1,10 @@
+Filetype: Buddy Action
+Version: 1
+Name: Lunch
+#
+Step: call
+Action: Buzz
+#
+Step: rule
+Rule: pomodoro.rule
+Mode: disable

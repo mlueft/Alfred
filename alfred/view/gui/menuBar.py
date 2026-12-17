@@ -20,14 +20,15 @@ def quitApp():
 #  @param  rightComponents   components shown at the right edge (e.g. the layout selection)
 #  @param  onNewSet          function for File > New Set; None = disabled
 #  @param  onDuplicateSet    function for Set > Duplicate; None = disabled
+#  @param  onSettings        function for File > Settings; None = disabled
 #  @return MenuBar           the top bar
 #
-def createMenuBar(rightComponents=(), onNewSet=None, onDuplicateSet=None):
+def createMenuBar(rightComponents=(), onNewSet=None, onDuplicateSet=None, onSettings=None):
     fileMenu = [
         MenuItem("New Set", onNewSet, enabled=onNewSet is not None),
         MenuItem("Import Set …", enabled=False),
         "-",
-        MenuItem("Choose Sets Folder …", enabled=False),
+        MenuItem("Settings …", onSettings, enabled=onSettings is not None),
         "-",
         MenuItem("Quit", quitApp, shortcut="Ctrl Q"),
     ]

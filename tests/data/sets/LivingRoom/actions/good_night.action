@@ -1,0 +1,22 @@
+Filetype: Buddy Action
+Version: 1
+# Turns the TV off, plays a short melody and closes Buddy
+Name: Good night
+#
+Step: call
+Action: TV off
+#
+Step: sound
+Frequency: 659
+Ms: 200
+Volume: 40
+#
+Step: sound
+Frequency: 523
+Ms: 300
+Volume: 40
+#
+Step: backlight
+Mode: auto
+#
+Step: exit

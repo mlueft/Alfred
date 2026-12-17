@@ -1,0 +1,14 @@
+Filetype: Buddy Action
+Version: 1
+Name: Stretch
+#
+Step: vibration
+Ms: 150
+Strength: 50
+#
+Step: delay
+Ms: 150
+#
+Step: vibration
+Ms: 150
+Strength: 50

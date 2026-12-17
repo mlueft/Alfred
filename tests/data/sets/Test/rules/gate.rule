@@ -1,0 +1,11 @@
+Filetype: Buddy Rule
+Version: 1
+Name: RF Princeton 123456
+Enabled: true
+#
+Trigger: subghz
+Frequency: 433920000
+Protocol: Princeton
+Key: 00 00 00 00 00 12 34 56
+#
+Action: Open gate

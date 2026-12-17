@@ -21,7 +21,9 @@ def isolatedHome(tmp_path, monkeypatch):
     return home
 
 
-examplesFolder = Path(__file__).resolve().parent.parent / "examples" / "sets"
+# Fixed test data. Never use examples/sets here: those sets are for trying
+# Alfred out and may be changed at any time.
+testDataFolder = Path(__file__).resolve().parent / "data" / "sets"
 
 
 ## A trash for tests: moves folders into a folder of the test instead of the
@@ -81,13 +83,13 @@ def makeTrash(tmp_path):
     return make
 
 
-## A copy of the example sets (examples/sets) in the test's folder.
-#  Tests may change the copy; the examples in the project stay untouched.
+## A copy of the test sets (tests/data/sets) in the test's folder.
+#  Tests may change the copy; the test data in the project stay untouched.
 #  @param  tmp_path   pytest's temporary folder for the current test
 #  @return Path       the copied sets folder
 #
 @pytest.fixture
-def exampleSets(tmp_path):
+def testSets(tmp_path):
     target = tmp_path / "sets"
-    shutil.copytree(examplesFolder, target)
+    shutil.copytree(testDataFolder, target)
     return target

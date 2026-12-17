@@ -20,6 +20,10 @@ alfred-gui = "alfred.view.gui.main:main"
 [tool.setuptools.packages.find]
 include = ["alfred*"]
 
+# the template set for new sets (alfred/templates/sets/Default) is part of the package
+[tool.setuptools.package-data]
+alfred = ["templates/**/*", "templates/**/.gitkeep"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 # camelCase test files and functions: testLayoutStore.py, testSaveOverwritesName

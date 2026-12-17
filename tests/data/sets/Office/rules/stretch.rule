@@ -1,0 +1,9 @@
+Filetype: Buddy Rule
+Version: 1
+Name: Stretch
+Enabled: true
+#
+Trigger: interval
+Every: 01:00:00
+#
+Action: Stretch

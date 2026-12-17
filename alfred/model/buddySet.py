@@ -9,8 +9,8 @@ from dataclasses import dataclass
 #  @param  name          name of the set (= name of its folder)
 #  @param  ruleCount     number of .rule files in rules/
 #  @param  actionCount   number of .action files in actions/
-#  @param  missing       names of the missing parts ("rules", "actions",
-#                        "settings.conf"), in this order; empty if complete
+#  @param  missing       names of the missing folders ("rules", "actions"), in
+#                        this order; empty if complete
 #
 @dataclass(frozen=True)
 class SetSummary:

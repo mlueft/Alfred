@@ -1,0 +1,11 @@
+Filetype: Buddy Rule
+Version: 1
+Name: Christmas
+Enabled: true
+#
+Trigger: calendar
+Time: 18:00
+Days: all
+Date: 24.12
+#
+Action: Buzz

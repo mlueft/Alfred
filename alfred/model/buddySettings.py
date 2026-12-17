@@ -1,4 +1,5 @@
-## Buddy's settings file (settings.conf): keys, default values and file text.
+## Buddy's global settings file (settings.conf): keys, default values and file
+#  text. The settings are not part of a set.
 #  Keys and defaults follow core/settings.c of Buddy (the source code wins over
 #  Buddy's README).
 #

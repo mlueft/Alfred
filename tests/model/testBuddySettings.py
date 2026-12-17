@@ -56,11 +56,3 @@ def testFormatIgnoresUnknownKeys():
     _, values = parse(formatSettings({"NoSuchKey": True}))
     assert "NoSuchKey" not in values
     assert len(values) == 22
-
-
-## The text equals the settings.conf of the example set "Empty" (all defaults).
-#  @param  exampleSets   copy of the example sets
-#  @return nothing
-#
-def testFormatMatchesExampleFile(exampleSets):
-    assert formatSettings() == (exampleSets / "Empty" / "settings.conf").read_text()

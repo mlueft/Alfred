@@ -1,0 +1,9 @@
+Filetype: Buddy Rule
+Version: 1
+Name: Idle dim
+Enabled: true
+#
+Trigger: idle
+Minutes: 5
+#
+Action: Dim light

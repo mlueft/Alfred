@@ -18,14 +18,16 @@ works like Blender without Blender being installed.
 
 ### Configuration sets
 
-A **set** is a complete Buddy configuration, i.e. everything Buddy expects on
-the SD card under `apps_data/buddy/`:
+A **set** is a set of rules for Buddy: the rules and the actions they use, as
+Buddy expects them on the SD card under `apps_data/buddy/`:
 
-| File / folder      | Content                                         |
+| Folder             | Content                                         |
 |--------------------|-------------------------------------------------|
 | `rules/*.rule`     | rules (one trigger and one action each)         |
 | `actions/*.action` | actions (sequence of steps)                     |
-| `settings.conf`    | settings (on/off switches)                      |
+
+Buddy's `settings.conf` is **not** part of a set: it holds Buddy's global
+settings (on/off switches), which apply whatever set is on the Flipper.
 
 Alfred manages any number of sets **locally** on the computer, e.g.
 "LivingRoom", "Office" or "Test". Each set is a folder with exactly this
@@ -40,17 +42,16 @@ All sets live in a **sets folder of your choice**, e.g.
 Buddy-Sets/
 ├── LivingRoom/
 │   ├── rules/
-│   ├── actions/
-│   └── settings.conf
+│   └── actions/
 └── Office/
     ├── rules/
-    ├── actions/
-    └── settings.conf
+    └── actions/
 ```
 
-- As long as no folder is chosen, the Sets editor shows a hint. Choose the
-  folder there (folder button or type the path) or with `alfred folder PATH`;
-  a missing folder is created.
+- As long as no folder is chosen, the Sets editor shows a hint and a button
+  **Choose Sets Folder …**. Choose the folder with that button, in
+  **File > Settings** (see below) or with `alfred folder PATH`; a missing
+  folder is created.
 - Alfred remembers the path and the active set in its own config file
   `~/.config/alfred/alfred.conf` (created when a folder is chosen).
 - Since sets are plain folders with text files, they are easy to back up, copy
@@ -58,15 +59,16 @@ Buddy-Sets/
 
 ### Example sets
 
-`examples/sets/` contains sets for trying Alfred out; choose this folder as
-the sets folder:
+`examples/sets/` contains sets for trying Alfred out; choose this folder (or
+better a copy of it) as the sets folder. The tests do not use these sets, so
+they may be changed freely:
 
 | Set          | Content                                                        |
 |--------------|----------------------------------------------------------------|
 | `LivingRoom` | IR remote, evening routine (calendar, idle, startup, `call`, `exit`) |
-| `Office`     | countdown with limit, interval, battery, charging, key, sequence; settings differ from the defaults |
-| `Test`       | edge cases: missing and faulty actions, a step that is not supported yet, an action without steps, Sub-GHz, IR RAW, an incomplete `settings.conf`, unknown lines |
-| `Empty`      | no rules and no actions, default settings                      |
+| `Office`     | countdown with limit, interval, battery, charging, key, sequence |
+| `Test`       | edge cases: missing and faulty actions, a step that is not supported yet, an action without steps, Sub-GHz, IR RAW, unknown lines |
+| `Empty`      | no rules and no actions                                        |
 
 ### User interface
 
@@ -93,37 +95,64 @@ on the right, Info at the bottom.
 The Sets editor manages the sets in the sets folder:
 
 ```
-Sets folder
-[ /home/…/Buddy-Sets          ][📁]
- 📁 LivingRoom   5 rules, 5 actions
- 📁 Office       7 rules, 5 actions      ← active set (selected)
- ⚠ Bare         0 rules, 0 actions (missing: rules, actions, settings.conf)
 [ set name                         ]
-[+] [⧉] [✎] [      ×      ]
+[   +   ] [   ⧉   ] [   ✎   ] [   ×   ]
+ LivingRoom   5 rules, 5 actions
+ Office       7 rules, 5 actions      ← active set (selected)
+ Bare         0 rules, 0 actions   (missing: rules, actions)
 ```
 
-- **Folder field:** shows the sets folder. The folder button opens Blender's
-  file browser in the editor (Accept takes the folder, Cancel returns); a path
-  can also be typed into the field.
-- **List:** one line per set with its number of rules and actions. A warning
-  icon marks a set whose folder structure is incomplete. A click makes a set
-  the **active set** (shown in the editor header; later the Rules, Actions and
-  Settings editors show it). Double-click or F2 renames a set in the list.
+- The four buttons are equally wide.
+- Without a sets folder (none chosen, or the chosen folder no longer exists,
+  e.g. a removed drive), the name field and the four buttons are replaced by
+  one button **Choose Sets Folder …**. It opens the folder dialog in a window
+  of its own, like the settings dialog. The hint below names the missing
+  folder.
+- **List:** fills the rest of the panel's height; one line per set with its
+  number of rules and actions, without icons. A set whose folder structure is incomplete says what is missing. A
+  click makes a set the **active set**; its name (only the name) is shown in
+  the editor header, and later the Rules and Actions editors show it. Double-click or F2 renames a set in the list.
 - **Name field:** shows the name of the active set; enter a name for + or ✎.
-- **+ (new):** creates a set with the name in the field: empty `rules/` and
-  `actions/`, `settings.conf` with Buddy's default values. With an empty field
-  or a name that is already used, Alfred picks "New Set", "New Set 2" …
+- **+ (new):** creates a set with the name in the field as a copy of the
+  **template set** (see below). With an empty field or a name that is already
+  used, Alfred picks "New Set", "New Set 2" …
 - **⧉ (duplicate):** copies the active set ("Office copy", "Office copy 2" …).
 - **✎ (rename):** renames the active set to the name in the field.
-- **× (delete):** needs two clicks. The first shows "To trash?", the second
-  moves the set to the system trash. Without a trash (no `gio` program), the
-  question is "Delete for good?" and the set is deleted for good. Escape,
-  selecting another set or 3 seconds without a click cancel the question.
+- **× (delete):** needs two clicks. The first shows "Trash?" (in place of the
+  icon), the second moves the set to the system trash. Without a trash (no
+  `gio` program), the question is "Delete?" and the set is deleted for good;
+  the tooltip of the button says which of the two happens. Escape, selecting
+  another set or 3 seconds without a click cancel the question.
 - **Names:** letters, digits, spaces, `-` and `_`, at most 31 characters.
   Upper and lower case do not count when comparing names (FAT SD cards), so
   "office" and "Office" cannot exist side by side.
-- Errors (e.g. an invalid name) are shown below the buttons.
+- Errors (e.g. an invalid name) are shown below the buttons, above the list.
 - Menu **File > New Set** and **Set > Duplicate** do the same as + and ⧉.
+
+### Template set
+
+Every new set (GUI and `alfred set new`) is a copy of the template set that
+comes with Alfred: `alfred/templates/sets/Default/`. It holds the actions
+Buddy creates on its first start:
+
+| File                     | Content                                         |
+|--------------------------|-------------------------------------------------|
+| `actions/buzz.action`    | action "Buzz" (one vibration, used by new rules on the Flipper) |
+| `actions/demo.action`    | action "Demo" (backlight, sound, vibration)     |
+| `rules/`                 | empty                                           |
+
+Hidden files of the template (e.g. `rules/.gitkeep`) are not copied.
+
+### Settings dialog
+
+**File > Settings …** opens Alfred's settings in a window of its own:
+
+- **Sets folder:** shows the current sets folder. **Choose …** opens Blender's
+  file browser in another window "Choose Sets Folder" (Accept takes the
+  folder the browser shows; Cancel or closing it changes nothing). Errors are
+  shown in the dialog.
+- **Close** or Escape closes the dialog. Choosing the menu entry again while
+  the dialog is open does not open a second one.
 
 ### Saving layouts
 
@@ -158,7 +187,8 @@ data-block selector:
   enable/disable, delete
 - **Edit actions:** add, edit, reorder and delete steps; renaming an action
   updates the rules and `call` steps that use it
-- **Edit settings:** all switches of `settings.conf`
+- **Edit Buddy's global settings:** all switches of `settings.conf`; they are
+  not part of a set
 - **Validate:** show the errors Buddy would report, e.g. a rule that refers to
   a missing action
 
@@ -246,7 +276,7 @@ with the GUI. Commands so far:
 | `alfred folder`                      | show the sets folder                                      |
 | `alfred folder PATH`                 | choose the sets folder (created if missing)               |
 | `alfred sets` / `alfred set list`    | list the sets; `*` marks the active set                   |
-| `alfred set new [NAME]`              | create an empty set (default name "New Set")              |
+| `alfred set new [NAME]`              | create a set from the template set (default name "New Set") |
 | `alfred set copy SOURCE [TARGET]`    | duplicate a set (default name "SOURCE copy")              |
 | `alfred set rename OLD NEW`          | rename a set                                              |
 | `alfred set delete NAME [--permanent]` | move a set to the trash; `--permanent` deletes for good |
@@ -281,6 +311,10 @@ python -m pytest
   that.
 - Every test runs with a temporary home folder (`tests/conftest.py`), so no
   test can touch the real `~/.config/alfred`.
+- Tests that need sets get a copy of the fixed test data in
+  `tests/data/sets/` (fixture `testSets`). They never use `examples/sets/`,
+  which is meant for trying Alfred out.
+- Tests never use the real system trash (fixture `makeTrash`).
 - GUI tests run headless (no window opens) and are skipped if `blenderui` is
   not installed.
 
@@ -347,7 +381,7 @@ Alfred/
 │   ├── __main__.py         # python -m alfred = CLI
 │   ├── model/
 │   │   ├── buddySet.py           # SetSummary: overview of one set
-│   │   └── buddySettings.py      # settings.conf keys, defaults, file text
+│   │   └── buddySettings.py      # Buddy's global settings.conf: keys, defaults
 │   ├── controller/
 │   │   ├── layoutController.py   # layouts: list, save, naming rules
 │   │   └── setController.py      # sets: folder, active set, names, create …
@@ -355,7 +389,10 @@ Alfred/
 │   │   ├── appConfig.py          # alfred.conf (sets folder, active set)
 │   │   ├── layoutStore.py        # saved layouts (layouts.json)
 │   │   ├── setStore.py           # set folders on disk
+│   │   ├── templates.py          # where the template set is
 │   │   └── trash.py              # system trash (gio trash)
+│   ├── templates/
+│   │   └── sets/Default/         # template set for new sets
 │   └── view/
 │       ├── gui/
 │       │   ├── main.py           # entry point alfred-gui
@@ -363,6 +400,8 @@ Alfred/
 │       │   ├── menuBar.py        # top bar with the menus
 │       │   ├── layoutSelector.py # layout selection (list, name field, plus)
 │       │   ├── setsEditor.py     # Sets editor
+│       │   ├── settingsDialog.py # settings window (sets folder)
+│       │   ├── folderDialog.py   # folder dialog in its own window
 │       │   ├── confirmButton.py  # button with a two-click question
 │       │   └── workspace.py      # splittable areas (editors, starting layout)
 │       └── cli/
@@ -372,7 +411,8 @@ Alfred/
 │           └── output.py         # output as text or JSON
 ├── examples/sets/          # example sets for trying Alfred out
 ├── tests/                  # pytest tests, mirroring alfred/
-│   ├── conftest.py         # temporary HOME, test trash, copy of the example sets
+│   ├── conftest.py         # temporary HOME, test trash, copy of the test sets
+│   ├── data/sets/          # fixed test data (sets); never changed by the tests
 │   ├── model/
 │   ├── storage/
 │   ├── controller/

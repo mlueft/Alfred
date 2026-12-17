@@ -33,14 +33,14 @@ def runJson(capsys, words, context=None):
     return code, json.loads(out)
 
 
-## Stores a copy of the example sets as sets folder in the default alfred.conf.
-#  @param  exampleSets   copy of the example sets
+## Stores a copy of the test sets as sets folder in the default alfred.conf.
+#  @param  testSets      copy of the test sets
 #  @return Path          the sets folder
 #
 @pytest.fixture
-def setsFolder(exampleSets):
-    AppConfig().setSetsFolder(exampleSets)
-    return exampleSets
+def setsFolder(testSets):
+    AppConfig().setSetsFolder(testSets)
+    return testSets
 
 
 ## A CLI context with a test trash that is available.
@@ -99,7 +99,7 @@ def testFolderError(capsys, tmp_path):
 
 ## "set list" shows a table with names and counts; the active set has "*".
 #  @param  capsys       pytest helper that captures the output
-#  @param  setsFolder   the example sets as sets folder
+#  @param  setsFolder   the test sets as sets folder
 #  @return nothing
 #
 def testSetListText(capsys, setsFolder):
@@ -116,7 +116,7 @@ def testSetListText(capsys, setsFolder):
 
 ## "sets" is short for "set list"; JSON lists dicts with "active".
 #  @param  capsys       pytest helper that captures the output
-#  @param  setsFolder   the example sets as sets folder
+#  @param  setsFolder   the test sets as sets folder
 #  @return nothing
 #
 def testSetsJson(capsys, setsFolder):
@@ -132,7 +132,7 @@ def testSetsJson(capsys, setsFolder):
 
 ## An incomplete set is marked in the text list.
 #  @param  capsys       pytest helper that captures the output
-#  @param  setsFolder   the example sets as sets folder
+#  @param  setsFolder   the test sets as sets folder
 #  @return nothing
 #
 def testSetListMarksIncomplete(capsys, setsFolder):
@@ -169,12 +169,12 @@ def testSetListEmpty(capsys, tmp_path):
 
 ## "set new NAME" creates the set and makes it active.
 #  @param  capsys       pytest helper that captures the output
-#  @param  setsFolder   the example sets as sets folder
+#  @param  setsFolder   the test sets as sets folder
 #  @return nothing
 #
 def testSetNew(capsys, setsFolder):
     assert runJson(capsys, ["set", "new", "Kitchen"]) == (0, {"created": "Kitchen"})
-    assert (setsFolder / "Kitchen" / "settings.conf").exists()
+    assert (setsFolder / "Kitchen" / "actions" / "buzz.action").exists()
     assert AppConfig().getActiveSet() == "Kitchen"
     code, out, _ = run(capsys, ["set", "new"])
     assert code == 0 and "New Set" in out
@@ -182,7 +182,7 @@ def testSetNew(capsys, setsFolder):
 
 ## "set new" with an invalid or used name is an error.
 #  @param  capsys       pytest helper that captures the output
-#  @param  setsFolder   the example sets as sets folder
+#  @param  setsFolder   the test sets as sets folder
 #  @return nothing
 #
 def testSetNewErrors(capsys, setsFolder):
@@ -192,7 +192,7 @@ def testSetNewErrors(capsys, setsFolder):
 
 ## "set copy" copies with an automatic or a given name.
 #  @param  capsys       pytest helper that captures the output
-#  @param  setsFolder   the example sets as sets folder
+#  @param  setsFolder   the test sets as sets folder
 #  @return nothing
 #
 def testSetCopy(capsys, setsFolder):
@@ -205,7 +205,7 @@ def testSetCopy(capsys, setsFolder):
 
 ## "set rename" renames a set.
 #  @param  capsys       pytest helper that captures the output
-#  @param  setsFolder   the example sets as sets folder
+#  @param  setsFolder   the test sets as sets folder
 #  @return nothing
 #
 def testSetRename(capsys, setsFolder):
@@ -217,7 +217,7 @@ def testSetRename(capsys, setsFolder):
 
 ## "set rename" without the new name is wrong usage (exit code 2).
 #  @param  capsys       pytest helper that captures the output
-#  @param  setsFolder   the example sets as sets folder
+#  @param  setsFolder   the test sets as sets folder
 #  @return nothing
 #
 def testSetRenameUsage(capsys, setsFolder):
@@ -226,7 +226,7 @@ def testSetRenameUsage(capsys, setsFolder):
 
 ## "set use" makes a set active.
 #  @param  capsys       pytest helper that captures the output
-#  @param  setsFolder   the example sets as sets folder
+#  @param  setsFolder   the test sets as sets folder
 #  @return nothing
 #
 def testSetUse(capsys, setsFolder):
@@ -237,7 +237,7 @@ def testSetUse(capsys, setsFolder):
 
 ## Names with spaces work as one quoted word (main and shell pass words).
 #  @param  capsys       pytest helper that captures the output
-#  @param  setsFolder   the example sets as sets folder
+#  @param  setsFolder   the test sets as sets folder
 #  @return nothing
 #
 def testNamesWithSpaces(capsys, setsFolder):
@@ -250,7 +250,7 @@ def testNamesWithSpaces(capsys, setsFolder):
 
 ## "set delete" moves the set to the trash.
 #  @param  capsys         pytest helper that captures the output
-#  @param  setsFolder     the example sets as sets folder
+#  @param  setsFolder     the test sets as sets folder
 #  @param  trashContext   context with an available test trash
 #  @return nothing
 #
@@ -262,7 +262,7 @@ def testSetDeleteToTrash(capsys, setsFolder, trashContext):
 
 ## "set delete --permanent" deletes for good.
 #  @param  capsys         pytest helper that captures the output
-#  @param  setsFolder     the example sets as sets folder
+#  @param  setsFolder     the test sets as sets folder
 #  @param  trashContext   context with an available test trash
 #  @return nothing
 #
@@ -275,7 +275,7 @@ def testSetDeletePermanent(capsys, setsFolder, trashContext):
 ## Without a trash and without a way to ask, delete is an error that names
 #  --permanent; the set stays.
 #  @param  capsys       pytest helper that captures the output
-#  @param  setsFolder   the example sets as sets folder
+#  @param  setsFolder   the test sets as sets folder
 #  @param  makeTrash    factory for test trashes
 #  @return nothing
 #
@@ -289,7 +289,7 @@ def testSetDeleteWithoutTrashCannotAsk(capsys, setsFolder, makeTrash):
 
 ## Without a trash, the user is asked; "yes" deletes for good.
 #  @param  capsys       pytest helper that captures the output
-#  @param  setsFolder   the example sets as sets folder
+#  @param  setsFolder   the test sets as sets folder
 #  @param  makeTrash    factory for test trashes
 #  @return nothing
 #
@@ -305,7 +305,7 @@ def testSetDeleteWithoutTrashAsksYes(capsys, setsFolder, makeTrash):
 
 ## Without a trash, "no" keeps the set and is an error.
 #  @param  capsys       pytest helper that captures the output
-#  @param  setsFolder   the example sets as sets folder
+#  @param  setsFolder   the test sets as sets folder
 #  @param  makeTrash    factory for test trashes
 #  @return nothing
 #
@@ -318,7 +318,7 @@ def testSetDeleteWithoutTrashAsksNo(capsys, setsFolder, makeTrash):
 
 ## With --json the user is never asked, even if confirm is given.
 #  @param  capsys       pytest helper that captures the output
-#  @param  setsFolder   the example sets as sets folder
+#  @param  setsFolder   the test sets as sets folder
 #  @param  makeTrash    factory for test trashes
 #  @return nothing
 #
@@ -334,7 +334,7 @@ def testSetDeleteJsonNeverAsks(capsys, setsFolder, makeTrash):
 
 ## Deleting a missing set is an error.
 #  @param  capsys         pytest helper that captures the output
-#  @param  setsFolder     the example sets as sets folder
+#  @param  setsFolder     the test sets as sets folder
 #  @param  trashContext   context with an available test trash
 #  @return nothing
 #
@@ -393,3 +393,15 @@ def testAskYesNoPromptAndEof(monkeypatch):
     monkeypatch.setattr("builtins.input", fakeInput)
     assert askYesNo("Delete?") is False
     assert "[y/N]" in prompts[0]
+
+
+## "set new" creates the set from the template shipped with Alfred.
+#  @param  capsys       pytest helper that captures the output
+#  @param  setsFolder   the test sets as sets folder
+#  @return nothing
+#
+def testSetNewUsesTemplate(capsys, setsFolder):
+    run(capsys, ["set", "new", "Kitchen"])
+    code, data = runJson(capsys, ["sets"])
+    kitchen = [entry for entry in data if entry["name"] == "Kitchen"][0]
+    assert (kitchen["rules"], kitchen["actions"], kitchen["complete"]) == (0, 2, True)
