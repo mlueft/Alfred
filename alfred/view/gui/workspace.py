@@ -47,15 +47,19 @@ def createDefaultLayout():
 
 
 ## Creates the workspace with all Alfred editors and the default layout.
-#  @param  setsFactory   factory for the Sets editor (e.g. a SetsEditorFactory);
-#                        None = placeholder
-#  @return Screen        the workspace with all Alfred editors
+#  @param  setsFactory    factory for the Sets editor (e.g. a SetsEditorFactory);
+#                         None = placeholder
+#  @param  rulesFactory   factory for the Rules editor (e.g. a RulesEditorFactory);
+#                         None = placeholder
+#  @return Screen         the workspace with all Alfred editors
 #
-def createWorkspace(setsFactory=None):
+def createWorkspace(setsFactory=None, rulesFactory=None):
     editors = {
         name: (icon, createPlaceholderFactory(name))
         for name, icon in editorIcons.items()
     }
     if setsFactory is not None:
         editors[setsEditor] = (editorIcons[setsEditor], setsFactory)
+    if rulesFactory is not None:
+        editors[rulesEditor] = (editorIcons[rulesEditor], rulesFactory)
     return Screen(editors, createDefaultLayout())

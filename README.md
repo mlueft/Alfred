@@ -129,6 +129,36 @@ The Sets editor manages the sets in the sets folder:
 - Errors (e.g. an invalid name) are shown below the buttons, above the list.
 - Menu **File > New Set** and **Set > Duplicate** do the same as + and ⧉.
 
+### Rules editor
+
+The Rules editor shows the rules of the **active set** as a table (Blender's
+tree list with columns). For now it only shows them; editing comes later.
+
+```
+ 8 rules, 1 error
+ Name                 Trigger                    Action              Limit
+ ☑ Christmas          Calendar 18:00 Every day…  Buzz
+ ☐ IR RAW 01          IR RAW 12 timings          Buzz
+ ⚠ def2               Manual                     No action Teleport
+ ☑ Too warm           Temp above 40 °C           Buzz                1/3
+```
+
+- One row per rule file, in Buddy's order (by file name). The icon shows
+  whether the rule is enabled (☑), disabled (☐) or faulty (⚠).
+- **Trigger:** the trigger in short form, e.g. `TIME 07:30`, `Key Up long`,
+  `Sequence ^^vvo* 1.5 s`, `RF 433.92 MHz Princeton 123456`.
+- **Limit:** runs left and the limit (`Times`/`Left`), e.g. `1/3`.
+- **Errors:** Alfred checks the rules like Buddy and shows the same error
+  texts: `Bad header`, `Name missing`, `Trigger missing`, `Bad trigger X`,
+  `Bad <kind> trigger` (a value is missing or out of range; the values must
+  follow `Trigger:` in Buddy's order), `Action missing` and `No action X`. The
+  error is shown in the trigger column, or in the action column if the action
+  is the problem. (`Bad action X` follows with the actions editor.)
+- The editor header shows the number of rules and errors. More than 32 rules
+  (Buddy loads at most 32) are reported above the table.
+- Without a sets folder, without an active set or without rules, a hint is
+  shown instead of the table. Another active set shows its rules at once.
+
 ### Template set
 
 Every new set (GUI and `alfred set new`) is a copy of the template set that
@@ -184,13 +214,13 @@ data-block selector:
 - **Import sets:** take over an existing `apps_data/buddy` folder, e.g. from
   the SD card or from qFlipper
 - **Edit rules:** create, edit (trigger depending on its type),
-  enable/disable, delete
+  enable/disable, delete (the Rules editor shows them already)
 - **Edit actions:** add, edit, reorder and delete steps; renaming an action
   updates the rules and `call` steps that use it
 - **Edit Buddy's global settings:** all switches of `settings.conf`; they are
   not part of a set
-- **Validate:** show the errors Buddy would report, e.g. a rule that refers to
-  a missing action
+- **Validate actions:** show the errors Buddy would report for actions (rules
+  are checked already), and `Bad action X` for rules that use a faulty action
 
 ### Later
 
@@ -281,6 +311,7 @@ with the GUI. Commands so far:
 | `alfred set rename OLD NEW`          | rename a set                                              |
 | `alfred set delete NAME [--permanent]` | move a set to the trash; `--permanent` deletes for good |
 | `alfred set use NAME`                | make a set the active set                                 |
+| `alfred rules` / `alfred rule list` [`--set NAME`] | list the rules of the active set (or of NAME) with status, trigger, action, limit and errors |
 
 Set names are found regardless of case; names with spaces need quotes
 (`alfred set new "Living Room"`). New, copied and renamed sets become the
@@ -288,10 +319,14 @@ active set. If no trash is available, `set delete` asks in an interactive
 terminal whether to delete for good; otherwise (scripts, `--json`) it fails
 with a hint to `--permanent`.
 
+In the rule list, `ST` is `on` (enabled), `off` (disabled) or `!` (faulty);
+a summary line counts rules and errors.
+
 ```bash
 alfred folder ~/Documents/Buddy-Sets
 alfred set new Kitchen
 alfred --json sets
+alfred rules --set Office
 ```
 
 ## Tests
@@ -376,14 +411,19 @@ Alfred/
 ├── pyproject.toml          # package, dependencies, commands, pytest config
 ├── requirements.txt        # dependencies (blenderui)
 ├── CLAUDE.md               # project rules for Claude Code
+├── TODO.md                 # postponed technical points
 ├── alfred/
 │   ├── __init__.py         # app name and version
 │   ├── __main__.py         # python -m alfred = CLI
 │   ├── model/
+│   │   ├── flipperFormat.py      # reads Flipper format text like the Flipper
+│   │   ├── buddyRule.py          # rule files: read, check like Buddy, short texts
+│   │   ├── buddyAction.py        # action files: name (more later)
 │   │   ├── buddySet.py           # SetSummary: overview of one set
 │   │   └── buddySettings.py      # Buddy's global settings.conf: keys, defaults
 │   ├── controller/
 │   │   ├── layoutController.py   # layouts: list, save, naming rules
+│   │   ├── ruleController.py     # rules of a set (checked, with missing actions)
 │   │   └── setController.py      # sets: folder, active set, names, create …
 │   ├── storage/
 │   │   ├── appConfig.py          # alfred.conf (sets folder, active set)
@@ -400,6 +440,7 @@ Alfred/
 │       │   ├── menuBar.py        # top bar with the menus
 │       │   ├── layoutSelector.py # layout selection (list, name field, plus)
 │       │   ├── setsEditor.py     # Sets editor
+│       │   ├── rulesEditor.py    # Rules editor (table of the rules)
 │       │   ├── settingsDialog.py # settings window (sets folder)
 │       │   ├── folderDialog.py   # folder dialog in its own window
 │       │   ├── confirmButton.py  # button with a two-click question
@@ -407,6 +448,7 @@ Alfred/
 │       └── cli/
 │           ├── main.py           # entry point alfred, command registration
 │           ├── setCommands.py    # commands folder, set, sets
+│           ├── ruleCommands.py   # commands rules, rule list
 │           ├── shell.py          # interactive shell
 │           └── output.py         # output as text or JSON
 ├── examples/sets/          # example sets for trying Alfred out

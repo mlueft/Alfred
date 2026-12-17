@@ -322,3 +322,54 @@ def testCreateFromTemplateExisting(store, tmp_path):
     with pytest.raises(FileExistsError):
         store.create("Office", makeTemplate(tmp_path))
     assert store.summarize("Office").ruleCount == 7
+
+
+## readFiles returns the rule files of a set with their text, sorted by name.
+#  @param  store      SetStore for the test sets
+#  @param  testSets   copy of the test sets
+#  @return nothing
+#
+def testReadFiles(store, testSets):
+    files = store.readFiles("Office", "rules", ".rule")
+    names = [fileName for fileName, _ in files]
+    assert names == sorted(path.name for path in (testSets / "Office" / "rules").glob("*.rule"))
+    lunch = dict(files)["lunch.rule"]
+    assert lunch == (testSets / "Office" / "rules" / "lunch.rule").read_text(encoding="utf-8")
+
+
+## readFiles sorts like Buddy (upper case first), skips folders, other
+#  extensions and a file named only like the extension.
+#  @param  tmp_path   pytest's temporary folder
+#  @return nothing
+#
+def testReadFilesFilterAndOrder(tmp_path):
+    rules = tmp_path / "sets" / "A" / "rules"
+    rules.mkdir(parents=True)
+    for name in ("b.rule", "B.rule", "a.rule", ".rule", "notes.txt", "c.rule.bak"):
+        (rules / name).write_text("x", encoding="utf-8")
+    (rules / "dir.rule").mkdir()
+    store = SetStore(tmp_path / "sets")
+    assert [name for name, _ in store.readFiles("A", "rules", ".rule")] == [
+        "B.rule", "a.rule", "b.rule"]
+
+
+## readFiles of a missing folder is empty; an unreadable file gives None as text;
+#  bytes that are no UTF-8 do not stop reading.
+#  @param  tmp_path   pytest's temporary folder
+#  @return nothing
+#
+def testReadFilesMissingAndUnreadable(tmp_path):
+    store = SetStore(tmp_path / "sets")
+    (tmp_path / "sets" / "A").mkdir(parents=True)
+    assert store.readFiles("A", "rules", ".rule") == []
+    rules = tmp_path / "sets" / "A" / "rules"
+    rules.mkdir()
+    (rules / "bin.rule").write_bytes(b"Name: \xff\n")
+    locked = rules / "locked.rule"
+    locked.write_text("x", encoding="utf-8")
+    locked.chmod(0)
+    files = dict(store.readFiles("A", "rules", ".rule"))
+    assert "Name: " in files["bin.rule"]
+    import os
+    if os.geteuid() != 0:
+        assert files["locked.rule"] is None

@@ -5,9 +5,11 @@ import argparse
 import sys
 
 from alfred import appVersion
+from alfred.controller.ruleController import RuleController
 from alfred.controller.setController import SetController
 from alfred.storage.appConfig import AppConfig
 from alfred.view.cli.output import CliError, printError, printResult
+from alfred.view.cli.ruleCommands import addRuleCommands
 from alfred.view.cli.setCommands import addSetCommands
 from alfred.view.cli.shell import runShell
 
@@ -33,6 +35,7 @@ class CliContext:
         self.trash = trash
         self.confirm = confirm
         self.setController = None
+        self.ruleController = None
 
     ## Returns the set controller (created on first use).
     #  @return SetController   the controller
@@ -41,6 +44,14 @@ class CliContext:
         if self.setController is None:
             self.setController = SetController(self.config or AppConfig(), self.trash)
         return self.setController
+
+    ## Returns the RuleController for the SetController (created on first use).
+    #  @return RuleController   the controller for the rules of the sets
+    #
+    def getRuleController(self):
+        if self.ruleController is None:
+            self.ruleController = RuleController(self.getSetController())
+        return self.ruleController
 
 
 ## Asks a yes/no question in the terminal; only "y" and "yes" count as yes.
@@ -76,6 +87,7 @@ def createParser():
     shellParser = subparsers.add_parser("shell", help="start the interactive shell")
     shellParser.set_defaults(handler=None)
     addSetCommands(subparsers, common)
+    addRuleCommands(subparsers, common)
     return parser
 
 

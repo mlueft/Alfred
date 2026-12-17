@@ -73,6 +73,11 @@ must be followed.
 - The layout entry "Default" is reserved and always restores the starting
   layout.
 - Menu entries for functions that do not exist yet are shown **disabled**.
+- Tables (several columns) use BUI's Blender **`TreeView`** with column
+  headers (`set("headers", ...)`) and `TreeItem.set_values(...)`, not Qt's
+  `QTableView`.
+- The **Rules editor** only shows the rules of the active set (no editing
+  yet). Rules are checked like Buddy (`core/rule.c`), with Buddy's error texts.
 
 ## Data and storage
 

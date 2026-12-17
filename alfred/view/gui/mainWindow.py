@@ -5,11 +5,13 @@ from blenderui.components import App
 
 from alfred import appName
 from alfred.controller.layoutController import LayoutController
+from alfred.controller.ruleController import RuleController
 from alfred.controller.setController import SetController
 from alfred.storage.appConfig import AppConfig
 from alfred.storage.layoutStore import LayoutStore
 from alfred.view.gui.layoutSelector import LayoutSelector, cancelKey
 from alfred.view.gui.menuBar import createMenuBar, quitApp, quitShortcut
+from alfred.view.gui.rulesEditor import RulesEditorFactory
 from alfred.view.gui.setsEditor import SetsEditorFactory
 from alfred.view.gui.settingsDialog import SettingsDialog
 from alfred.view.gui.workspace import createWorkspace
@@ -42,8 +44,9 @@ def scheduleOnWindow(app, ms, fn):
 #                          function(initialDir) -> path or None; None = Blender's file
 #                          browser in its own window
 #  @return App             the main window; its attribute setsFactory holds the
-#                          SetsEditorFactory of the Sets areas, settingsDialog the
-#                          SettingsDialog (File > Settings)
+#                          SetsEditorFactory of the Sets areas, rulesFactory the
+#                          RulesEditorFactory of the Rules areas, settingsDialog
+#                          the SettingsDialog (File > Settings)
 #
 def createMainWindow(title=appName, size=defaultSize, layoutStore=None, setController=None,
                      askFolder=None):
@@ -59,7 +62,8 @@ def createMainWindow(title=appName, size=defaultSize, layoutStore=None, setContr
     setController = setController or SetController(AppConfig())
     setsFactory = SetsEditorFactory(setController, schedule, askFolder)
     settingsDialog = SettingsDialog(setController, askFolder)
-    workspace = createWorkspace(setsFactory)
+    rulesFactory = RulesEditorFactory(RuleController(setController))
+    workspace = createWorkspace(setsFactory, rulesFactory)
     layoutController = LayoutController(layoutStore or LayoutStore())
     layoutSelector = LayoutSelector(workspace, layoutController, schedule)
 
@@ -77,5 +81,6 @@ def createMainWindow(title=appName, size=defaultSize, layoutStore=None, setContr
     mainWindow.bind(quitShortcut, quitApp)
     mainWindow.bind(cancelKey, cancelPendingDeletes)
     mainWindow.setsFactory = setsFactory
+    mainWindow.rulesFactory = rulesFactory
     mainWindow.settingsDialog = settingsDialog
     return mainWindow

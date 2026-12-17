@@ -93,6 +93,31 @@ class SetStore:
         return SetSummary(name, countFiles(rules, ruleFileExt),
                           countFiles(actions, actionFileExt), tuple(missing))
 
+    ## Reads the files with an extension from a folder of a set, as Buddy lists
+    #  them: regular files whose name ends with the extension (and is longer),
+    #  sorted by name with upper case before lower case.
+    #  @param  name        the exact name of an existing set
+    #  @param  dirName     the folder inside the set, e.g. rulesDirName
+    #  @param  extension   the extension including the dot, e.g. ".rule"
+    #  @return list        (fileName, text) pairs; text is None if the file cannot
+    #                      be read; empty if the folder does not exist
+    #
+    def readFiles(self, name, dirName, extension):
+        folder = self.folder / name / dirName
+        if not folder.is_dir():
+            return []
+        files = []
+        for entry in folder.iterdir():
+            if (not entry.is_file() or len(entry.name) <= len(extension)
+                    or not entry.name.endswith(extension)):
+                continue
+            try:
+                text = entry.read_text(encoding="utf-8", errors="replace")
+            except OSError:
+                text = None
+            files.append((entry.name, text))
+        return sorted(files, key=lambda item: item[0].encode("utf-8"))
+
     ## Creates a new set: a copy of a template set, or empty rules/ and actions/
     #  folders.
     #  Hidden files of the template (e.g. .gitkeep) are not copied; missing
